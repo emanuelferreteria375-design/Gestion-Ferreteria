@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Clientes - Ferretería Emanuel</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    
+    <style>
+        :root { 
+            --bg-color: #1A1A1A;
+            --card-bg: #2D2D2D;
+            --primary-color: #FF6B35;
+            --secondary-color: #FF8C42;
+            --accent-color: #1E3A8A;
+            --text-color: #f0f4f8;
+            --text-muted: #a0aec0;
+            --danger-color: #e74c3c;
+            --success-color: #2ecc71;
+        }
+
+        body { 
+            margin: 0; 
+            font-family: 'Poppins', sans-serif; 
+            background-color: var(--bg-color); 
+            color: var(--text-color); 
+            padding: 40px; 
+        }
+
+        .container { 
+            width: 100%; 
+            max-width: 1200px; 
+            margin: 0 auto;
+        }
+
+        .header-section { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 30px; 
+            border-bottom: 2px solid var(--card-bg); 
+            padding-bottom: 15px; 
+        }
+
+        .header-section h1 { 
+            font-weight: 600; 
+            font-size: 30px; 
+            color: var(--accent-color); 
+            margin: 0; 
+        }
+
+        .card { 
+            background-color: var(--card-bg); 
+            padding: 30px; 
+            border-radius: 15px; 
+            margin-bottom: 30px; 
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5); 
+        }
+
+        .card h2 { 
+            font-weight: 500; 
+            font-size: 22px; 
+            color: var(--text-color); 
+            margin-bottom: 20px; 
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            align-items: end;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+        
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--bg-color);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            border-radius: 8px;
+            font-size: 14px;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .form-group-full {
+            grid-column: 1 / -1;
+        }
+
+        .action-button {
+            padding: 12px 15px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .btn-add {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        .btn-add:hover { 
+            background-color: var(--secondary-color);
+        }
+        
+        .btn-delete {
+            background-color: var(--danger-color);
+            color: white;
+            font-size: 12px;
+            padding: 8px 12px;
+        }
+
+        .data-table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 20px;
+        }
+        .data-table th, .data-table td { 
+            padding: 12px; 
+            text-align: left; 
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05); 
+        }
+        .data-table th { 
+            background-color: var(--accent-color); 
+            color: var(--text-color); 
+            font-weight: 600; 
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            transform: translateX(120%);
+            transition: transform 0.3s ease-out;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background-color: var(--success-color);
+        }
+
+        .notification.error {
+            background-color: var(--danger-color);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: var(--text-muted);
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            border-top: 4px solid var(--primary-color);
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .optional-field {
+            color: var(--text-muted);
+            font-size: 12px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-section">
+            <h1><i class="fas fa-users"></i> Gestión de Clientes</h1>
+            <a href="dashboard.html" style="color: var(--secondary-color); text-decoration: none;">
+                <i class="fas fa-arrow-left"></i> Volver al Panel
+            </a>
+        </div>
+
+        <div class="card">
+            <h2><i class="fas fa-user-plus"></i> Añadir Nuevo Cliente</h2>
+            <form id="add-cliente-form">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="nombre-cliente">Nombre <span class="optional-field">(requerido)</span></label>
+                        <input type="text" id="nombre-cliente" required placeholder="Nombre del cliente">
+                    </div>
+                    <div class="form-group">
+                        <label for="rtn-dni">RTN/DNI <span class="optional-field">(opcional)</span></label>
+                        <input type="text" id="rtn-dni" placeholder="RTN o DNI">
+                    </div>
+                    <div class="form-group">
+                        <label for="telefono">Teléfono <span class="optional-field">(requerido)</span></label>
+                        <input type="tel" id="telefono" required placeholder="Teléfono">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email <span class="optional-field">(opcional)</span></label>
+                        <input type="email" id="email" placeholder="Correo electrónico">
+                    </div>
+                    <div class="form-group form-group-full">
+                        <label for="direccion">Dirección <span class="optional-field">(opcional)</span></label>
+                        <textarea id="direccion" placeholder="Dirección completa"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="action-button btn-add">
+                            <i class="fas fa-user-plus"></i> Añadir
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2><i class="fas fa-database"></i> Base de Datos de Clientes</h2>
+            <div class="loading" id="loading-indicator">
+                <div class="spinner"></div>
+                <p>Cargando datos...</p>
+            </div>
+            <table class="data-table" id="clientes-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>RTN/DNI</th>
+                        <th>Teléfono</th>
+                        <th>Email</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="cliente-table-body">
+                    <!-- Los clientes se cargarán aquí -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="notification" class="notification"></div>
+    
+    <script>
+        // URL del backend PHP
+        const API_URL = 'clientes.php';
+
+        // Elementos del DOM
+        const tbody = document.getElementById('cliente-table-body');
+        const form = document.getElementById('add-cliente-form');
+        const loadingIndicator = document.getElementById('loading-indicator');
+        const notification = document.getElementById('notification');
+
+        // Función para mostrar notificaciones
+        function showNotification(message, type = 'success') {
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 4000);
+        }
+
+        // Función para mostrar/ocultar indicador de carga
+        function toggleLoading(show) {
+            if (show) {
+                loadingIndicator.classList.add('show');
+            } else {
+                loadingIndicator.classList.remove('show');
+            }
+        }
+
+        // Función para renderizar la tabla de clientes
+        function renderTable(clientes) {
+            tbody.innerHTML = '';
+            
+            if (!clientes || clientes.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center;">No hay clientes registrados</td></tr>';
+                return;
+            }
+
+            clientes.forEach(cliente => {
+                const row = tbody.insertRow();
+                
+                row.innerHTML = `
+                    <td>C${cliente.id}</td>
+                    <td>${cliente.nombre}</td>
+                    <td>${cliente.rtn_dni || 'N/A'}</td>
+                    <td>${cliente.telefono}</td>
+                    <td>${cliente.email || 'N/A'}</td>
+                    <td>
+                        <button class="action-button btn-delete" onclick="eliminarCliente(${cliente.id})">
+                            <i class="fas fa-trash-alt"></i> Eliminar
+                        </button>
+                    </td>
+                `;
+            });
+        }
+
+        // Cargar clientes
+        async function cargarClientes() {
+            try {
+                toggleLoading(true);
+                
+                const response = await fetch(`${API_URL}?action=listar`);
+                
+                if (!response.ok) {
+                    throw new Error('Error al cargar clientes');
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    renderTable(data.clientes);
+                } else {
+                    throw new Error(data.message);
+                }
+                
+            } catch (error) {
+                console.error('Error:', error);
+                showNotification('Error al cargar los clientes: ' + error.message, 'error');
+            } finally {
+                toggleLoading(false);
+            }
+        }
+
+        // Agregar cliente
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const nombre = document.getElementById('nombre-cliente').value.trim();
+            const rtnDni = document.getElementById('rtn-dni').value.trim();
+            const telefono = document.getElementById('telefono').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const direccion = document.getElementById('direccion').value.trim();
+
+            if (!nombre || !telefono) {
+                showNotification('Por favor, complete los campos obligatorios', 'error');
+                return;
+            }
+
+            try {
+                toggleLoading(true);
+
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'agregar',
+                        nombre: nombre,
+                        rtnDni: rtnDni,
+                        telefono: telefono,
+                        email: email,
+                        direccion: direccion,
+                        sync_supabase: true
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Error en la respuesta del servidor');
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showNotification(data.message);
+                    form.reset();
+                    cargarClientes();
+                } else {
+                    throw new Error(data.message);
+                }
+                
+            } catch (error) {
+                console.error('Error:', error);
+                showNotification('Error al agregar el cliente: ' + error.message, 'error');
+            } finally {
+                toggleLoading(false);
+            }
+        });
+
+        // Eliminar cliente
+        window.eliminarCliente = async function(id) {
+            if (!confirm('¿Está seguro que desea eliminar este cliente?')) {
+                return;
+            }
+            
+            try {
+                toggleLoading(true);
+                
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'eliminar',
+                        id: id,
+                        sync_supabase: true
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Error en la respuesta del servidor');
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showNotification(data.message);
+                    cargarClientes();
+                } else {
+                    throw new Error(data.message);
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+                showNotification('Error al eliminar el cliente: ' + error.message, 'error');
+            } finally {
+                toggleLoading(false);
+            }
+        };
+
+        // Cargar los clientes al iniciar la página
+        document.addEventListener('DOMContentLoaded', cargarClientes);
+        
+    </script>
+</body>
+</html>

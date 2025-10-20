@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gastos Operativos - Ferretería Emanuel</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* --- Variables de Color: Naranja, Negro y Azul Oscuro --- */
+        :root { 
+            --bg-color: #1A1A1A; /* Negro profundo */
+            --card-bg: #2D2D2D; /* Gris muy oscuro para tarjetas */
+            --primary-color: #FF6B35; /* Naranja vibrante principal */
+            --secondary-color: #FF8C42; /* Naranja más suave */
+            --accent-color: #1E3A8A; /* Azul oscuro */
+            --text-color: #f0f4f8; /* Blanco roto */
+            --text-muted: #a0aec0; /* Gris azulado */
+            --success-color: #2ecc71; 
+            --danger-color: #e74c3c;
+            --warning-color: #f39c12;
+        }
+        
+        body { 
+            margin: 0; 
+            font-family: 'Poppins', sans-serif; 
+            background-color: var(--bg-color); 
+            color: var(--text-color); 
+            padding: 40px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+        }
+        
+        .container { 
+            width: 100%; 
+            max-width: 1200px; 
+        }
+        
+        .header-section { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 30px; 
+            border-bottom: 2px solid var(--card-bg); 
+            padding-bottom: 15px; 
+        }
+        
+        .header-section h1 { 
+            font-weight: 600; 
+            font-size: 30px; 
+            color: var(--accent-color); 
+            margin: 0; 
+        }
+        
+        .header-section a { 
+            color: var(--secondary-color); 
+            text-decoration: none; 
+            font-size: 16px; 
+            transition: color 0.3s; 
+        }
+        
+        .content-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        .card { 
+            background-color: var(--card-bg); 
+            padding: 30px; 
+            border-radius: 15px; 
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5); 
+        }
+        
+        .card h2 { 
+            font-weight: 500; 
+            font-size: 24px; 
+            color: var(--text-color); 
+            margin-bottom: 20px; 
+            padding-bottom: 10px; 
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1); 
+        }
+        
+        .form-group { 
+            margin-bottom: 20px; 
+        }
+        
+        .form-group label { 
+            display: block; 
+            margin-bottom: 8px; 
+            color: var(--text-muted); 
+            font-size: 16px; 
+        }
+        
+        .form-group input, .form-group select, .form-group textarea { 
+            width: 100%; 
+            padding: 12px; 
+            border: 1px solid var(--bg-color); 
+            background-color: var(--bg-color); 
+            color: var(--text-color); 
+            border-radius: 8px; 
+            font-size: 16px; 
+            box-sizing: border-box; 
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.3);
+        }
+        
+        .btn { 
+            padding: 12px 20px; 
+            border: none; 
+            border-radius: 8px; 
+            font-size: 16px; 
+            font-weight: 600; 
+            cursor: pointer; 
+            transition: background-color 0.3s, transform 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            width: 100%; 
+            background-color: var(--accent-color); 
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            border: 1px solid var(--bg-color);
+        }
+        
+        .btn-secondary:hover {
+            background-color: var(--bg-color);
+        }
+        
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        /* Tabla de gastos */
+        .data-table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 20px;
+        }
+        .data-table th, .data-table td { 
+            padding: 12px; 
+            text-align: left; 
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05); 
+            color: var(--text-muted); 
+        }
+        .data-table th { 
+            background-color: var(--accent-color); 
+            color: var(--text-color); 
+            font-weight: 600; 
+        }
+        
+        .data-table tbody tr:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        
+        .amount-cell {
+            font-weight: 600;
+            color: var(--danger-color);
+        }
+        
+        .action-cell {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .action-btn {
+            padding: 5px 10px;
+            font-size: 12px;
+            border-radius: 4px;
+        }
+        
+        /* Resumen de gastos */
+        .summary-card {
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+        
+        .summary-title {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .summary-item:last-child {
+            border-bottom: none;
+            font-weight: 600;
+            font-size: 18px;
+            color: var(--danger-color);
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Notification styles */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            z-index: 1001;
+            transform: translateX(120%);
+            transition: transform 0.3s ease-out;
+            max-width: 300px;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background-color: var(--success-color);
+        }
+
+        .notification.error {
+            background-color: var(--danger-color);
+        }
+
+        .notification.warning {
+            background-color: var(--warning-color);
+        }
+
+        .notification.info {
+            background-color: var(--accent-color);
+        }
+
+        /* Loading spinner */
+        .spinner-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            border-top: 4px solid var(--primary-color);
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-muted);
+        }
+        
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+        
+        .filter-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .filter-section input {
+            flex: 1;
+        }
+        
+        .filter-section button {
+            padding: 12px 15px;
+        }
+        
+        @media (max-width: 992px) {
+            .content-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-section">
+            <h1><i class="fas fa-wallet"></i> Gastos Operativos</h1>
+            <a href="panel.html"><i class="fas fa-arrow-left"></i> Volver al Panel</a>
+        </div>
+
+        <div class="content-layout">
+            <!-- Formulario de registro -->
+            <div>
+                <div class="card">
+                    <h2>Registrar Nuevo Gasto</h2>
+                    <form id="gastos-form">
+                        
+                        <div class="form-group">
+                            <label for="tipo">Categoría de Gasto</label>
+                            <select id="tipo" required>
+                                <option value="">Seleccione una categoría</option>
+                                <option value="alquiler">Alquiler/Renta</option>
+                                <option value="servicios">Servicios Públicos (Luz/Agua)</option>
+                                <option value="salarios">Salarios/Personal</option>
+                                <option value="mantenimiento">Mantenimiento/Reparación</option>
+                                <option value="suministros">Suministros de Oficina</option>
+                                <option value="marketing">Marketing y Publicidad</option>
+                                <option value="seguros">Seguros</option>
+                                <option value="impuestos">Impuestos</option>
+                                <option value="otros">Otros Gastos Operativos</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="monto">Monto (LPS)</label>
+                            <input type="number" id="monto" placeholder="Ej: 12500.00" min="0.01" step="0.01" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="fecha">Fecha del Gasto</label>
+                            <input type="date" id="fecha" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="descripcion">Descripción</label>
+                            <textarea id="descripcion" rows="3" placeholder="Ej: Pago de alquiler del mes de octubre."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-plus-circle"></i> Registrar Gasto
+                        </button>
+                    </form>
+                </div>
+                
+                <!-- Resumen de gastos -->
+                <div class="summary-card">
+                    <div class="summary-title">
+                        <i class="fas fa-chart-pie"></i> Resumen de Gastos
+                    </div>
+                    <div class="summary-item">
+                        <span>Gastos del Mes Actual:</span>
+                        <span id="monthly-total">L. 0.00</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Gastos del Mes Anterior:</span>
+                        <span id="previous-month-total">L. 0.00</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Promedio Mensual:</span>
+                        <span id="monthly-average">L. 0.00</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>Total del Año:</span>
+                        <span id="yearly-total">L. 0.00</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Lista de gastos -->
+            <div>
+                <div class="card">
+                    <h2>Historial de Gastos</h2>
+                    
+                    <div class="filter-section">
+                        <input type="text" id="search-input" placeholder="Buscar por descripción...">
+                        <select id="filter-category">
+                            <option value="">Todas las categorías</option>
+                            <option value="alquiler">Alquiler/Renta</option>
+                            <option value="servicios">Servicios Públicos</option>
+                            <option value="salarios">Salarios/Personal</option>
+                            <option value="mantenimiento">Mantenimiento</option>
+                            <option value="suministros">Suministros</option>
+                            <option value="marketing">Marketing</option>
+                            <option value="seguros">Seguros</option>
+                            <option value="impuestos">Impuestos</option>
+                            <option value="otros">Otros</option>
+                        </select>
+                        <button class="btn btn-secondary" onclick="filtrarGastos()">
+                            <i class="fas fa-filter"></i> Filtrar
+                        </button>
+                    </div>
+                    
+                    <div class="loading" id="loading-indicator" style="display: none; text-align: center; padding: 20px;">
+                        <div class="spinner" style="margin: 0 auto;"></div>
+                        <p style="margin-top: 10px;">Cargando datos...</p>
+                    </div>
+                    
+                    <div id="gastos-table-container">
+                        <table class="data-table" id="gastos-table">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Categoría</th>
+                                    <th>Descripción</th>
+                                    <th>Monto</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="gastos-tbody">
+                                <!-- Los datos se cargarán dinámicamente -->
+                            </tbody>
+                        </table>
+                        
+                        <div class="empty-state" id="empty-state" style="display: none;">
+                            <i class="fas fa-receipt"></i>
+                            <p>No hay gastos registrados</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Spinner de carga -->
+    <div class="spinner-overlay" id="spinner">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Notificación -->
+    <div id="notification" class="notification"></div>
+    
+    <script>
+        // URL del backend PHP - AJUSTA ESTA RUTA SEGÚN TU CONFIGURACIÓN
+        const API_URL = 'gastos.php';
+
+        // Elementos del DOM
+        const notification = document.getElementById('notification');
+        const spinner = document.getElementById('spinner');
+        const gastosForm = document.getElementById('gastos-form');
+        const gastosTableBody = document.getElementById('gastos-tbody');
+        const emptyState = document.getElementById('empty-state');
+        const gastosTable = document.getElementById('gastos-table');
+        const loadingIndicator = document.getElementById('loading-indicator');
+
+        // Función para mostrar notificaciones
+        function showNotification(message, type = 'success') {
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Función para mostrar/ocultar spinner
+        function toggleSpinner(show) {
+            spinner.style.display = show ? 'flex' : 'none';
+        }
+
+        // Función para mostrar/ocultar indicador de carga en la tabla
+        function toggleTableLoading(show) {
+            if (show) {
+                loadingIndicator.style.display = 'block';
+                gastosTable.style.display = 'none';
+                emptyState.style.display = 'none';
+            } else {
+                loadingIndicator.style.display = 'none';
+                gastosTable.style.display = 'table';
+            }
+        }
+
+        // Formatear fecha a formato local
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('es-HN');
+        }
+
+        // Obtener nombre de categoría
+        function getCategoryName(category) {
+            const categories = {
+                'alquiler': 'Alquiler/Renta',
+                'servicios': 'Servicios Públicos',
+                'salarios': 'Salarios/Personal',
+                'mantenimiento': 'Mantenimiento',
+                'suministros': 'Suministros',
+                'marketing': 'Marketing',
+                'seguros': 'Seguros',
+                'impuestos': 'Impuestos',
+                'otros': 'Otros'
+            };
+            return categories[category] || category;
+        }
+
+        // Cargar gastos desde el servidor
+        async function cargarGastos(filtro = '') {
+            try {
+                toggleTableLoading(true);
+                let url = `${API_URL}?action=listar`;
+                
+                if (filtro) {
+                    url += `&filtro=${encodeURIComponent(filtro)}`;
+                }
+                
+                const response = await fetch(url);
+                
+                if (!response.ok) {
+                    throw new Error('Error al cargar los gastos');
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    renderGastosTable(data.gastos);
+                    actualizarResumen(data.resumen);
+                } else {
+                    showNotification(data.message || 'Error al cargar los gastos', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showNotification('Error de conexión con el servidor', 'error');
+            } finally {
+                toggleTableLoading(false);
+            }
+        }
+
+        // Renderizar tabla de gastos
+        function renderGastosTable(gastos) {
+            gastosTableBody.innerHTML = '';
+            
+            if (gastos.length === 0) {
+                gastosTable.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            gastosTable.style.display = 'table';
+            emptyState.style.display = 'none';
+            
+            gastos.forEach(gasto => {
+                const row = gastosTableBody.insertRow();
+                
+                row.innerHTML = `
+                    <td>${formatDate(gasto.fecha)}</td>
+                    <td>${getCategoryName(gasto.tipo)}</td>
+                    <td>${gasto.descripcion || '-'}</td>
+                    <td class="amount-cell">L. ${parseFloat(gasto.monto).toFixed(2)}</td>
+                    <td class="action-cell">
+                        <button class="btn btn-danger action-btn" onclick="eliminarGasto(${gasto.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+            });
+        }
+
+        // Actualizar resumen de gastos
+        function actualizarResumen(resumen) {
+            document.getElementById('monthly-total').textContent = `L. ${parseFloat(resumen.mensual).toFixed(2)}`;
+            document.getElementById('previous-month-total').textContent = `L. ${parseFloat(resumen.mesAnterior).toFixed(2)}`;
+            document.getElementById('monthly-average').textContent = `L. ${parseFloat(resumen.promedio).toFixed(2)}`;
+            document.getElementById('yearly-total').textContent = `L. ${parseFloat(resumen.anual).toFixed(2)}`;
+        }
+
+        // Enviar formulario de gastos
+        gastosForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const tipo = document.getElementById('tipo').value;
+            const monto = document.getElementById('monto').value;
+            const fecha = document.getElementById('fecha').value;
+            const descripcion = document.getElementById('descripcion').value.trim();
+            
+            if (!tipo || !monto || !fecha) {
+                showNotification('Por favor, complete todos los campos obligatorios', 'warning');
+                return;
+            }
+            
+            try {
+                toggleSpinner(true);
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'registrar',
+                        tipo: tipo,
+                        monto: monto,
+                        fecha: fecha,
+                        descripcion: descripcion
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Error al registrar el gasto');
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showNotification(`Gasto de L. ${parseFloat(monto).toFixed(2)} registrado exitosamente`, 'success');
+                    gastosForm.reset();
+                    cargarGastos(); // Recargar la tabla
+                } else {
+                    showNotification(data.message || 'Error al registrar el gasto', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showNotification('Error de conexión con el servidor', 'error');
+            } finally {
+                toggleSpinner(false);
+            }
+        });
+
+        // Eliminar gasto
+        async function eliminarGasto(id) {
+            if (!confirm('¿Está seguro que desea eliminar este gasto? Esta acción es irreversible.')) {
+                return;
+            }
+            
+            try {
+                toggleSpinner(true);
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'eliminar',
+                        id: id
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Error al eliminar el gasto');
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showNotification('Gasto eliminado correctamente', 'success');
+                    cargarGastos(); // Recargar la tabla
+                } else {
+                    showNotification(data.message || 'Error al eliminar el gasto', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showNotification('Error de conexión con el servidor', 'error');
+            } finally {
+                toggleSpinner(false);
+            }
+        }
+
+        // Filtrar gastos
+        function filtrarGastos() {
+            const searchTerm = document.getElementById('search-input').value.trim();
+            const category = document.getElementById('filter-category').value;
+            
+            let filtro = '';
+            if (searchTerm) filtro += `search:${searchTerm}`;
+            if (category) filtro += (filtro ? '|' : '') + `category:${category}`;
+            
+            cargarGastos(filtro);
+        }
+
+        // Configurar fecha actual por defecto
+        document.getElementById('fecha').valueAsDate = new Date();
+
+        // Cargar gastos al iniciar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            cargarGastos();
+        });
+    </script>
+</body>
+</html>

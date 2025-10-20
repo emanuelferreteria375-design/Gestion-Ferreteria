@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuración del Sistema - Ferretería Emanuel</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    
+    <style>
+        /* --- Variables de Color: Naranja, Negro y Azul Oscuro --- */
+        :root { 
+            --bg-color: #1A1A1A; /* Negro profundo */
+            --card-bg: #2D2D2D; /* Gris muy oscuro para tarjetas */
+            --primary-color: #FF6B35; /* Naranja vibrante principal */
+            --secondary-color: #FF8C42; /* Naranja más suave */
+            --accent-color: #1E3A8A; /* Azul oscuro */
+            --text-color: #f0f4f8; /* Blanco roto */
+            --text-muted: #a0aec0; /* Gris azulado */
+            --warning-color: #f39c12;
+            --success-color: #2ecc71;
+            --danger-color: #e74c3c;
+        }
+
+        body { 
+            margin: 0; 
+            font-family: 'Poppins', sans-serif; 
+            background-color: var(--bg-color); 
+            color: var(--text-color); 
+            padding: 40px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+        }
+
+        .container { 
+            width: 100%; 
+            max-width: 1000px; 
+        }
+
+        .header-section { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 30px; 
+            border-bottom: 2px solid var(--card-bg); 
+            padding-bottom: 15px; 
+        }
+
+        .header-section h1 { 
+            font-weight: 600; 
+            font-size: 30px; 
+            color: var(--warning-color); 
+            margin: 0; 
+        }
+
+        .header-section a { 
+            color: var(--secondary-color); 
+            text-decoration: none; 
+            font-size: 16px; 
+            transition: color 0.3s; 
+        }
+
+        .config-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .config-card { 
+            background-color: var(--card-bg); 
+            padding: 25px; 
+            border-radius: 15px; 
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .config-card h3 { 
+            color: var(--text-color); 
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .config-option {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .config-option:last-child {
+            border-bottom: none;
+        }
+
+        .config-label {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 25px;
+            background-color: var(--bg-color);
+            border-radius: 25px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .toggle-switch.active {
+            background-color: var(--primary-color);
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 21px;
+            height: 21px;
+            background-color: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+        }
+
+        .toggle-switch.active::after {
+            transform: translateX(25px);
+        }
+
+        .action-btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background-color 0.3s;
+        }
+
+        .action-btn:hover {
+            background-color: var(--primary-color);
+        }
+
+        .info-banner {
+            background-color: #3A3A3A;
+            border-left: 4px solid var(--accent-color);
+            padding: 15px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            overflow: auto;
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            margin: 10% auto;
+            padding: 25px;
+            border-radius: 15px;
+            width: 80%;
+            max-width: 500px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 10px;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            color: var(--text-color);
+        }
+
+        .close-modal {
+            color: var(--text-muted);
+            font-size: 24px;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close-modal:hover {
+            color: var(--text-color);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--bg-color);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--text-muted);
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+            margin-right: 10px;
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--text-muted);
+            color: var(--bg-color);
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        /* Notification styles */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            z-index: 1001;
+            transform: translateX(120%);
+            transition: transform 0.3s ease-out;
+            max-width: 300px;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background-color: var(--success-color);
+        }
+
+        .notification.error {
+            background-color: var(--danger-color);
+        }
+
+        .notification.warning {
+            background-color: var(--warning-color);
+        }
+
+        .notification.info {
+            background-color: var(--accent-color);
+        }
+
+        /* Loading spinner */
+        .spinner-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            border-top: 4px solid var(--primary-color);
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .progress-container {
+            margin-top: 15px;
+            background-color: var(--bg-color);
+            border-radius: 8px;
+            height: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary-color);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .status-message {
+            margin-top: 10px;
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-section">
+            <h1><i class="fas fa-cogs"></i> Configuración del Sistema</h1>
+            <a href="panel.html"><i class="fas fa-arrow-left"></i> Volver al Panel</a>
+        </div>
+
+        <div class="info-banner">
+            <i class="fas fa-info-circle"></i> 
+            Configuración avanzada del sistema. Los cambios se aplican inmediatamente. 
+            Se recomienda realizar respaldos antes de modificar configuraciones críticas.
+        </div>
+
+        <div class="config-grid">
+            
+            <div class="config-card">
+                <h3><i class="fas fa-user-shield"></i> Seguridad y Acceso</h3>
+                
+                <div class="config-option">
+                    <span class="config-label">Autenticación de dos factores</span>
+                    <div class="toggle-switch" id="two-factor" onclick="toggleSetting('two-factor')"></div>
+                </div>
+                
+                <div class="config-option">
+                    <span class="config-label">Sesión automática</span>
+                    <div class="toggle-switch active" id="auto-session" onclick="toggleSetting('auto-session')"></div>
+                </div>
+                
+                <div class="config-option">
+                    <span class="config-label">Cambiar contraseña</span>
+                    <button class="action-btn" onclick="openPasswordModal()">Cambiar</button>
+                </div>
+            </div>
+
+            <div class="config-card">
+                <h3><i class="fas fa-database"></i> Datos y Respaldo</h3>
+                
+                <div class="config-option">
+                    <span class="config-label">Respaldo automático diario</span>
+                    <div class="toggle-switch active" id="auto-backup" onclick="toggleSetting('auto-backup')"></div>
+                </div>
+                
+                <div class="config-option">
+                    <span class="config-label">Compresión de datos</span>
+                    <div class="toggle-switch" id="data-compression" onclick="toggleSetting('data-compression')"></div>
+                </div>
+                
+                <div class="config-option">
+                    <span class="config-label">Exportar datos</span>
+                    <button class="action-btn" onclick="exportData()">Exportar</button>
+                </div>
+            </div>
+
+            <div class="config-card">
+                <h3><i class="fas fa-bell"></i> Notificaciones</h3>
+                
+                <div class="config-option">
+                    <span class="config-label">Alertas de stock bajo</span>
+                    <div class="toggle-switch active" id="stock-alerts" onclick="toggleSetting('stock-alerts')"></div>
+                </div>
+                
+                <div class="config-option">
+                    <span class="config-label">Notificaciones por email</span>
+                    <div class="toggle-switch" id="email-notifications" onclick="toggleSetting('email-notifications')"></div>
+                </div>
+                
+                <div class="config-option">
+                    <span class="config-label">Reportes semanales</span>
+                    <div class="toggle-switch active" id="weekly-reports" onclick="toggleSetting('weekly-reports')"></div>
+                </div>
+            </div>
+
+            <div class="config-card">
+                <h3><i class="fas fa-palette"></i> Apariencia</h3>
+                
+                <div class="config-option">
+                    <span class="config-label">Modo oscuro</span>
+                    <div class="toggle-switch active" id="dark-mode" onclick="toggleSetting('dark-mode')"></div>
+                </div>
+                
+                <div class="config-option">
+                    <span class="config-label">Animaciones</span>
+                    <div class="toggle-switch active" id="animations" onclick="toggleSetting('animations')"></div>
+                </div>
+                
+                <div class="config-option">
+                    <span class="config-label">Restaurar tema</span>
+                    <button class="action-btn" onclick="resetTheme()">Restaurar</button>
+                </div>
+            </div>
+
+            <div class="config-card">
+                <h3><i class="fas fa-store"></i> Configuración de Tienda</h3>
+                
+                <div class="config-option">
+                    <span class="config-label">Modo de inventario</span>
+                    <button class="action-btn" onclick="openInventoryModal()">Configurar</button>
+                </div>
+                
+                <div class="config-option">
+                    <span class="config-label">Impresora de recibos</span>
+                    <button class="action-btn" onclick="openPrinterModal()">Configurar</button>
+                </div>
+                
+                <div class="config-option">
+                    <span class="config-label">Información de empresa</span>
+                    <button class="action-btn" onclick="openCompanyModal()">Editar</button>
+                </div>
+            </div>
+
+            <div class="config-card">
+                <h3><i class="fas fa-tools"></i> Herramientas del Sistema</h3>
+                
+                <div class="config-option">
+                    <span class="config-label">Limpiar caché</span>
+                    <button class="action-btn" onclick="clearCache()">Limpiar</button>
+                </div>
+                
+                <div class="config-option">
+                    <span class="config-label">Verificar integridad</span>
+                    <button class="action-btn" onclick="checkIntegrity()">Verificar</button>
+                </div>
+                
+                <div class="config-option">
+                    <span class="config-label">Reiniciar sistema</span>
+                    <button class="action-btn" onclick="restartSystem()" style="background-color: var(--warning-color);">Reiniciar</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Modal para cambiar contraseña -->
+    <div id="password-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-key"></i> Cambiar Contraseña</h3>
+                <span class="close-modal" onclick="closeModal('password-modal')">&times;</span>
+            </div>
+            <form id="password-form">
+                <div class="form-group">
+                    <label for="current-password">Contraseña Actual</label>
+                    <input type="password" id="current-password" required>
+                </div>
+                <div class="form-group">
+                    <label for="new-password">Nueva Contraseña</label>
+                    <input type="password" id="new-password" required>
+                </div>
+                <div class="form-group">
+                    <label for="confirm-password">Confirmar Nueva Contraseña</label>
+                    <input type="password" id="confirm-password" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('password-modal')">Cancelar</button>
+                    <button type="submit" class="btn-primary">Cambiar Contraseña</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para configuración de inventario -->
+    <div id="inventory-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-warehouse"></i> Configuración de Inventario</h3>
+                <span class="close-modal" onclick="closeModal('inventory-modal')">&times;</span>
+            </div>
+            <form id="inventory-form">
+                <div class="form-group">
+                    <label for="inventory-mode">Modo de Inventario</label>
+                    <select id="inventory-mode">
+                        <option value="manual">Manual</option>
+                        <option value="semi-automatic">Semi-Automático</option>
+                        <option value="automatic">Automático</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="low-stock-threshold">Umbral de Stock Bajo</label>
+                    <input type="number" id="low-stock-threshold" min="1" value="10">
+                </div>
+                <div class="form-group">
+                    <label for="auto-reorder">Reordenamiento Automático</label>
+                    <select id="auto-reorder">
+                        <option value="disabled">Desactivado</option>
+                        <option value="enabled">Activado</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('inventory-modal')">Cancelar</button>
+                    <button type="submit" class="btn-primary">Guardar Configuración</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para configuración de impresora -->
+    <div id="printer-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-print"></i> Configuración de Impresora</h3>
+                <span class="close-modal" onclick="closeModal('printer-modal')">&times;</span>
+            </div>
+            <form id="printer-form">
+                <div class="form-group">
+                    <label for="printer-name">Nombre de la Impresora</label>
+                    <input type="text" id="printer-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="paper-size">Tamaño de Papel</label>
+                    <select id="paper-size">
+                        <option value="58mm">58mm</option>
+                        <option value="80mm">80mm</option>
+                        <option value="A4">A4</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="print-logo">Incluir Logo en Recibos</label>
+                    <select id="print-logo">
+                        <option value="yes">Sí</option>
+                        <option value="no">No</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="test-print">Imprimir Página de Prueba</label>
+                    <button type="button" class="btn-secondary" onclick="testPrint()">Imprimir Prueba</button>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('printer-modal')">Cancelar</button>
+                    <button type="submit" class="btn-primary">Guardar Configuración</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para información de empresa -->
+    <div id="company-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-building"></i> Información de Empresa</h3>
+                <span class="close-modal" onclick="closeModal('company-modal')">&times;</span>
+            </div>
+            <form id="company-form">
+                <div class="form-group">
+                    <label for="company-name">Nombre de la Empresa</label>
+                    <input type="text" id="company-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="company-rtn">RTN</label>
+                    <input type="text" id="company-rtn" required>
+                </div>
+                <div class="form-group">
+                    <label for="company-address">Dirección</label>
+                    <textarea id="company-address" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="company-phone">Teléfono</label>
+                    <input type="tel" id="company-phone" required>
+                </div>
+                <div class="form-group">
+                    <label for="company-email">Email</label>
+                    <input type="email" id="company-email" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('company-modal')">Cancelar</button>
+                    <button type="submit" class="btn-primary">Guardar Información</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para exportación de datos -->
+    <div id="export-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-download"></i> Exportar Datos</h3>
+                <span class="close-modal" onclick="closeModal('export-modal')">&times;</span>
+            </div>
+            <form id="export-form">
+                <div class="form-group">
+                    <label for="export-type">Tipo de Exportación</label>
+                    <select id="export-type">
+                        <option value="all">Todos los datos</option>
+                        <option value="clients">Solo clientes</option>
+                        <option value="products">Solo productos</option>
+                        <option value="sales">Solo ventas</option>
+                        <option value="inventory">Solo inventario</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="export-format">Formato</label>
+                    <select id="export-format">
+                        <option value="csv">CSV</option>
+                        <option value="excel">Excel</option>
+                        <option value="json">JSON</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="export-date-range">Rango de Fechas</label>
+                    <select id="export-date-range">
+                        <option value="all">Todo el tiempo</option>
+                        <option value="current-month">Mes actual</option>
+                        <option value="last-month">Mes anterior</option>
+                        <option value="current-year">Año actual</option>
+                        <option value="custom">Personalizado</option>
+                    </select>
+                </div>
+                <div id="custom-date-range" style="display: none;">
+                    <div class="form-group">
+                        <label for="export-date-from">Desde</label>
+                        <input type="date" id="export-date-from">
+                    </div>
+                    <div class="form-group">
+                        <label for="export-date-to">Hasta</label>
+                        <input type="date" id="export-date-to">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal('export-modal')">Cancelar</button>
+                    <button type="submit" class="btn-primary">Exportar Datos</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para verificación de integridad -->
+    <div id="integrity-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-shield-alt"></i> Verificación de Integridad</h3>
+                <span class="close-modal" onclick="closeModal('integrity-modal')">&times;</span>
+            </div>
+            <div class="form-group">
+                <p>Verificando la integridad de los datos del sistema...</p>
+                <div class="progress-container">
+                    <div class="progress-bar" id="integrity-progress"></div>
+                </div>
+                <div class="status-message" id="integrity-status">Iniciando verificación...</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-primary" id="close-integrity" onclick="closeModal('integrity-modal')" style="display: none;">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Spinner de carga -->
+    <div class="spinner-overlay" id="spinner">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Notificación -->
+    <div id="notification" class="notification"></div>
+    
+    <script>
+        // URL del backend PHP - AJUSTA ESTA RUTA SEGÚN TU CONFIGURACIÓN
+        const API_URL = 'configuracion.php';
+
+        // Elementos del DOM
+        const notification = document.getElementById('notification');
+        const spinner = document.getElementById('spinner');
+
+        // Función para mostrar notificaciones
+        function showNotification(message, type = 'success') {
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Función para mostrar/ocultar spinner
+        function toggleSpinner(show) {
+            spinner.style.display = show ? 'flex' : 'none';
+        }
+
+        // Función para abrir modales
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'block';
+        }
+
+        // Función para cerrar modales
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Cerrar modales al hacer clic fuera de ellos
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+
+        // Cargar configuraciones desde el servidor
+        async function loadSettings() {
+            try {
+                toggleSpinner(true);
+                const response = await fetch(`${API_URL}?action=load`);
+                
+                if (!response.ok) {
+                    throw new Error('Error al cargar las configuraciones');
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Aplicar configuraciones a los interruptores
+                    Object.keys(data.settings).forEach(key => {
+                        const element = document.getElementById(key);
+                        if (element && element.classList.contains('toggle-switch')) {
+                            if (data.settings[key] === 'true' || data.settings[key] === true) {
+                                element.classList.add('active');
+                            } else {
+                                element.classList.remove('active');
+                            }
+                        }
+                    });
+                    
+                    // Cargar información de la empresa
+                    if (data.companyInfo) {
+                        document.getElementById('company-name').value = data.companyInfo.name || '';
+                        document.getElementById('company-rtn').value = data.companyInfo.rtn || '';
+                        document.getElementById('company-address').value = data.companyInfo.address || '';
+                        document.getElementById('company-phone').value = data.companyInfo.phone || '';
+                        document.getElementById('company-email').value = data.companyInfo.email || '';
+                    }
+                    
+                    // Cargar configuración de impresora
+                    if (data.printerConfig) {
+                        document.getElementById('printer-name').value = data.printerConfig.name || '';
+                        document.getElementById('paper-size').value = data.printerConfig.paperSize || '58mm';
+                        document.getElementById('print-logo').value = data.printerConfig.printLogo || 'yes';
+                    }
+                    
+                    // Cargar configuración de inventario
+                    if (data.inventoryConfig) {
+                        document.getElementById('inventory-mode').value = data.inventoryConfig.mode || 'manual';
+                        document.getElementById('low-stock-threshold').value = data.inventoryConfig.lowStockThreshold || 10;
+                        document.getElementById('auto-reorder').value = data.inventoryConfig.autoReorder || 'disabled';
+                    }
+                } else {
+                    showNotification(data.message || 'Error al cargar las configuraciones', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showNotification('Error de conexión con el servidor', 'error');
+            } finally {
+                toggleSpinner(false);
+            }
+        }
+
+        // Función para cambiar configuraciones de interruptor
+        async function toggleSetting(settingId) {
+            const element = document.getElementById(settingId);
+            element.classList.toggle('active');
+            const isActive = element.classList.contains('active');
+            
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'toggle',
+                        setting: settingId,
+                        value: isActive
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Error al guardar la configuración');
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showNotification(`Configuración actualizada: ${isActive ? 'Activado' : 'Desactivado'}`, 'success');
+                } else {
+                    // Revertir el cambio si falló
+                    element.classList.toggle('active');
+                    showNotification(data.message || 'Error al guardar la configuración', 'error');
+                }
+            } catch (error) {
+                // Revertir el cambio si falló
+                element.classList.toggle('active');
+                console.error('Error:', error);
+                showNotification('Error de conexión con el servidor', 'error');
+            }
+        }
+
+        // Función para abrir el modal de contraseña
+        function openPasswordModal() {
+            openModal('password-modal');
+        }
+
+        // Función para abrir el modal de inventario
+        function openInventoryModal() {
+            openModal('inventory-modal');
+        }
+
+        // Función para abrir el modal de impresora
+        function openPrinterModal() {
+            openModal('printer-modal');
+        }
+
+        // Función para abrir el modal de empresa
+        function openCompanyModal() {
+            openModal('company-modal');
+        }
+
+        // Función para abrir el modal de exportación
+        function openExportModal() {
+            openModal('export-modal');
+        }
+
+        // Función para abrir el modal de integridad
+        function openIntegrityModal() {
+            openModal('integrity-modal');
+            checkIntegrityProcess();
+        }
+
+        // Función para cambiar contraseña
+        document.getElementById('password-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const currentPassword = document.getElementById('current-password').value;
+            const newPassword = document.getElementById('new-password').value;
+            const confirmPassword = document.getElementById('confirm-password').value;
+            
+            if (newPassword !== confirmPassword) {
+                showNotification('Las contraseñas nuevas no coinciden', 'error');
+                return;
+            }
+            
+            try {
+                toggleSpinner(true);
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'changePassword',
+                        currentPassword: currentPassword,
+                        newPassword: newPassword
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Error al cambiar la contraseña');
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showNotification('Contraseña cambiada exitosamente', 'success');
+                    closeModal('password-modal');
+                    document.getElementById('password-form').reset();
+                } else {
+                    showNotification(data.message || 'Error al cambiar la contraseña', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showNotification('Error de conexión con el servidor', 'error');
+            } finally {
+                toggleSpinner(false);
+            }
+        });
+
+        // Función para guardar configuración de inventario
+        document.getElementById('inventory-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const inventoryMode = document.getElementById('inventory-mode').value;
+            const lowStockThreshold = document.getElementById('low-stock-threshold').value;
+            const autoReorder = document.getElementById('auto-reorder').value;
+            
+            try {
+                toggleSpinner(true);
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'saveInventoryConfig',
+                        mode: inventoryMode,
+                        lowStockThreshold: lowStockThreshold,
+                        autoReorder: autoReorder
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Error al guardar la configuración de inventario');
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showNotification('Configuración de inventario guardada exitosamente', 'success');
+                    closeModal('inventory-modal');
+                } else {
+                    showNotification(data.message || 'Error al guardar la configuración', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showNotification('Error de conexión con el servidor', 'error');
+            } finally {
+                toggleSpinner(false);
+            }
+        });
+
+        // Función para guardar configuración de impresora
+        document.getElementById('printer-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const printerName = document.getElementById('printer-name').value;
+            const paperSize = document.getElementById('paper-size').value;
+            const printLogo = document.getElementById('print-logo').value;
+            
+            try {
+                toggleSpinner(true);
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'savePrinterConfig',
+                        name: printerName,
+                        paperSize: paperSize,
+                        printLogo: printLogo
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Error al guardar la configuración de impresora');
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showNotification('Configuración de impresora guardada exitosamente', 'success');
+                    closeModal('printer-modal');
+                } else {
+                    showNotification(data.message || 'Error al guardar la configuración', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showNotification('Error de conexión con el servidor', 'error');
+            } finally {
+                toggleSpinner(false);
+            }
+        });
+
+        // Función para imprimir página de prueba
+        async function testPrint() {
+            try {
+                toggleSpinner(true);
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'testPrint'
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Error al imprimir página de prueba');
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showNotification('Página de prueba enviada a la impresora', 'success');
+                } else {
+                    showNotification(data.message || 'Error al imprimir página de prueba', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showNotification('Error de conexión con el servidor', 'error');
+            } finally {
+                toggleSpinner(false);
+            }
+        }
+
+        // Función para guardar información de empresa
+        document.getElementById('company-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const companyName = document.getElementById('company-name').value;
+            const companyRtn = document.getElementById('company-rtn').value;
+            const companyAddress = document.getElementById('company-address').value;
+            const companyPhone = document.getElementById('company-phone').value;
+            const companyEmail = document.getElementById('company-email').value;
+            
+            try {
+                toggleSpinner(true);
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'saveCompanyInfo',
+                        name: companyName,
+                        rtn: companyRtn,
+                        address: companyAddress,
+                        phone: companyPhone,
+                        email: companyEmail
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Error al guardar la información de empresa');
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showNotification('Información de empresa guardada exitosamente', 'success');
+                    closeModal('company-modal');
+                } else {
+                    showNotification(data.message || 'Error al guardar la información', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showNotification('Error de conexión con el servidor', 'error');
+            } finally {
+                toggleSpinner(false);
+            }
+        });
+
+        // Función para exportar datos
+        function exportData() {
+            openExportModal();
+        }
+
+        // Función para procesar la exportación de datos
+        document.getElementById('export-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const exportType = document.getElementById('export-type').value;
+            const exportFormat = document.getElementById('export-format').value;
+            const exportDateRange = document.getElementById('export-date-range').value;
+            let dateFrom = null;
+            let dateTo = null;
+            
+            if (exportDateRange === 'custom') {
+                dateFrom = document.getElementById('export-date-from').value;
+                dateTo = document.getElementById('export-date-to').value;
+                
+                if (!dateFrom || !dateTo) {
+                    showNotification('Por favor, seleccione un rango de fechas válido', 'error');
+                    return;
+                }
+            }
+            
+            try {
+                toggleSpinner(true);
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'exportData',
+                        type: exportType,
+                        format: exportFormat,
+                        dateRange: exportDateRange,
+                        dateFrom: dateFrom,
+                        dateTo: dateTo
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Error al exportar los datos');
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Descargar el archivo
+                    const link = document.createElement('a');
+                    link.href = data.fileUrl;
+                    link.download = data.fileName;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    
+                    showNotification('Datos exportados exitosamente', 'success');
+                    closeModal('export-modal');
+                } else {
+                    showNotification(data.message || 'Error al exportar los datos', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showNotification('Error de conexión con el servidor', 'error');
+            } finally {
+                toggleSpinner(false);
+            }
+        });
+
+        // Mostrar/ocultar rango de fechas personalizado
+        document.getElementById('export-date-range').addEventListener('change', function() {
+            const customDateRange = document.getElementById('custom-date-range');
+            if (this.value === 'custom') {
+                customDateRange.style.display = 'block';
+            } else {
+                customDateRange.style.display = 'none';
+            }
+        });
+
+        // Función para restaurar tema
+        async function resetTheme() {
+            if (!confirm('¿Está seguro que desea restaurar el tema a la configuración por defecto?')) {
+                return;
+            }
+            
+            try {
+                toggleSpinner(true);
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'resetTheme'
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Error al restaurar el tema');
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showNotification('Tema restaurado a configuración por defecto', 'success');
+                    // Recargar la página para aplicar los cambios
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1500);
+                } else {
+                    showNotification(data.message || 'Error al restaurar el tema', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showNotification('Error de conexión con el servidor', 'error');
+            } finally {
+                toggleSpinner(false);
+            }
+        }
+
+        // Función para limpiar caché
+        async function clearCache() {
+            if (!confirm('¿Está seguro que desea limpiar el caché del sistema?')) {
+                return;
+            }
+            
+            try {
+                toggleSpinner(true);
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'clearCache'
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Error al limpiar el caché');
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showNotification('Caché limpiado correctamente', 'success');
+                } else {
+                    showNotification(data.message || 'Error al limpiar el caché', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showNotification('Error de conexión con el servidor', 'error');
+            } finally {
+                toggleSpinner(false);
+            }
+        }
+
+        // Función para verificar integridad
+        function checkIntegrity() {
+            openIntegrityModal();
+        }
+
+        // Función para el proceso de verificación de integridad
+        async function checkIntegrityProcess() {
+            const progressBar = document.getElementById('integrity-progress');
+            const statusMessage = document.getElementById('integrity-status');
+            const closeButton = document.getElementById('close-integrity');
+            
+            // Resetear estado
+            progressBar.style.width = '0%';
+            statusMessage.textContent = 'Iniciando verificación...';
+            closeButton.style.display = 'none';
+            
+            try {
+                // Simular el proceso de verificación con actualizaciones de progreso
+                statusMessage.textContent = 'Verificando base de datos...';
+                progressBar.style.width = '25%';
+                
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                statusMessage.textContent = 'Verificando integridad de archivos...';
+                progressBar.style.width = '50%';
+                
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                statusMessage.textContent = 'Analizando configuraciones...';
+                progressBar.style.width = '75%';
+                
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                // Realizar la verificación real
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'checkIntegrity'
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Error al verificar la integridad');
+                }
+                
+                const data = await response.json();
+                
+                progressBar.style.width = '100%';
+                
+                if (data.success) {
+                    statusMessage.textContent = 'Verificación completada. No se encontraron problemas.';
+                    showNotification('Verificación de integridad completada exitosamente', 'success');
+                } else {
+                    statusMessage.textContent = `Se encontraron problemas: ${data.issues || 'Desconocido'}`;
+                    showNotification('Se encontraron problemas durante la verificación', 'warning');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                statusMessage.textContent = 'Error durante la verificación de integridad';
+                showNotification('Error de conexión con el servidor', 'error');
+            } finally {
+                closeButton.style.display = 'block';
+            }
+        }
+
+        // Función para reiniciar el sistema
+        async function restartSystem() {
+            if (!confirm('⚠️ ¿Está seguro que desea reiniciar el sistema? Se cerrarán todas las sesiones activas.')) {
+                return;
+            }
+            
+            try {
+                toggleSpinner(true);
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'restartSystem'
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Error al reiniciar el sistema');
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showNotification('Sistema reiniciándose. Será redirigido al inicio de sesión...', 'info');
+                    
+                    // Esperar unos segundos antes de redirigir
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 3000);
+                } else {
+                    showNotification(data.message || 'Error al reiniciar el sistema', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showNotification('Error de conexión con el servidor', 'error');
+            } finally {
+                toggleSpinner(false);
+            }
+        }
+
+        // Cargar configuraciones al iniciar la página
+        document.addEventListener('DOMContentLoaded', loadSettings);
+    </script>
+</body>
+</html>

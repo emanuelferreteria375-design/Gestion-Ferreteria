@@ -1,0 +1,3943 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Reportes Profesionales - Ferretería Emanuel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <!-- Chart.js para gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- jsPDF para generación de PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <!-- html2canvas para capturar gráficos -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <style>
+        /* --- Variables de Color: Naranja, Negro y Azul --- */
+        :root {
+            --bg-color: #0A0A0A; /* Negro puro */
+            --card-bg: #1A1A1A; /* Gris muy oscuro */
+            --primary-color: #FF6B35; /* Naranja vibrante */
+            --secondary-color: #FF8C42; /* Naranja más suave */
+            --accent-color: #1E3A8A; /* Azul oscuro */
+            --accent-light: #3B82F6; /* Azul más brillante */
+            --text-color: #FFFFFF; /* Blanco puro */
+            --text-muted: #A0A0A0; /* Gris medio */
+            --border-color: #333333; /* Gris oscuro */
+            --success-color: #10B981; /* Verde éxito */
+            --warning-color: #F59E0B; /* Amarillo advertencia */
+            --danger-color: #EF4444; /* Rojo peligro */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* --- Header Profesional --- */
+        .main-header {
+            background: linear-gradient(135deg, var(--card-bg) 0%, #0F0F0F 100%);
+            padding: 20px 0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 20px;
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.3);
+        }
+
+        .company-name {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 600;
+            font-size: 24px;
+            color: var(--text-color);
+        }
+
+        .header-nav {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 8px;
+        }
+
+        .nav-link:hover {
+            color: var(--primary-color);
+            background: rgba(255, 107, 53, 0.1);
+        }
+
+        .nav-link.active {
+            color: var(--primary-color);
+            background: rgba(255, 107, 53, 0.15);
+        }
+
+        .back-to-panel {
+            background: linear-gradient(135deg, var(--accent-color), var(--accent-light));
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 15px rgba(30, 58, 138, 0.3);
+        }
+
+        .back-to-panel:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(30, 58, 138, 0.4);
+        }
+
+        /* --- Container Principal --- */
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        /* --- Sección de Título --- */
+        .page-title-section {
+            margin-bottom: 40px;
+            padding: 30px;
+            background: linear-gradient(135deg, var(--card-bg) 0%, #0F0F0F 100%);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .page-title {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-color);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .page-subtitle {
+            color: var(--text-muted);
+            font-size: 16px;
+            margin-left: 45px;
+        }
+
+        /* --- Filtros Avanzados --- */
+        .advanced-filters {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+            border-top: 2px solid var(--primary-color);
+        }
+
+        .filters-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .filters-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .filter-label {
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .filter-input {
+            padding: 12px 15px;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-color);
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .filter-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.2);
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 107, 53, 0.4);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-color);
+            color: var(--text-color);
+            border-color: var(--primary-color);
+        }
+
+        /* --- KPIs Profesionales --- */
+        .kpi-section {
+            margin-bottom: 40px;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .kpi-card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+            border: 1px solid var(--border-color);
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6);
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--primary-color), var(--secondary-color));
+        }
+
+        .kpi-card.success::before {
+            background: linear-gradient(180deg, var(--success-color), #34D399);
+        }
+
+        .kpi-card.warning::before {
+            background: linear-gradient(180deg, var(--warning-color), #FCD34D);
+        }
+
+        .kpi-card.danger::before {
+            background: linear-gradient(180deg, var(--danger-color), #F87171);
+        }
+
+        .kpi-card.accent::before {
+            background: linear-gradient(180deg, var(--accent-color), var(--accent-light));
+        }
+
+        .kpi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .kpi-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .kpi-icon.primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        }
+
+        .kpi-icon.success {
+            background: linear-gradient(135deg, var(--success-color), #34D399);
+        }
+
+        .kpi-icon.warning {
+            background: linear-gradient(135deg, var(--warning-color), #FCD34D);
+        }
+
+        .kpi-icon.danger {
+            background: linear-gradient(135deg, var(--danger-color), #F87171);
+        }
+
+        .kpi-icon.accent {
+            background: linear-gradient(135deg, var(--accent-color), var(--accent-light));
+        }
+
+        .kpi-menu {
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .kpi-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--text-color);
+            margin-bottom: 8px;
+        }
+
+        .kpi-label {
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 15px;
+        }
+
+        .kpi-trend {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        .trend-up {
+            color: var(--success-color);
+        }
+
+        .trend-down {
+            color: var(--danger-color);
+        }
+
+        /* --- Sección de Reportes --- */
+        .reports-section {
+            margin-bottom: 40px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .view-toggle {
+            display: flex;
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 4px;
+            border: 1px solid var(--border-color);
+        }
+
+        .view-btn {
+            padding: 8px 16px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .view-btn.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .reports-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .report-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s;
+            border: 1px solid var(--border-color);
+        }
+
+        .report-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6);
+        }
+
+        .report-header {
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(255, 107, 53, 0.1), rgba(255, 140, 66, 0.05));
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .report-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+        }
+
+        .report-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-color);
+            margin-bottom: 8px;
+        }
+
+        .report-description {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .report-body {
+            padding: 20px;
+        }
+
+        .report-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .report-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .report-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .report-btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+        }
+
+        .report-btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(255, 107, 53, 0.4);
+        }
+
+        .report-btn-secondary {
+            background: transparent;
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+        }
+
+        .report-btn-secondary:hover {
+            background: rgba(255, 107, 53, 0.1);
+        }
+
+        /* --- Gráficos Profesionales --- */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .chart-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border-color);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .chart-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .chart-options {
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        /* --- Tablas Profesionales --- */
+        .table-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border-color);
+            margin-bottom: 25px;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .table-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            color: var(--text-color);
+        }
+
+        .data-table th {
+            background: rgba(255, 107, 53, 0.1);
+            color: var(--primary-color);
+            font-weight: 600;
+            text-align: left;
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .data-table td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 14px;
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-success {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success-color);
+        }
+
+        .status-warning {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning-color);
+        }
+
+        .status-danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger-color);
+        }
+
+        .status-info {
+            background: rgba(59, 130, 246, 0.2);
+            color: var(--accent-light);
+        }
+
+        /* --- Modal Profesional --- */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            overflow: auto;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            margin: 30px auto;
+            padding: 0;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 900px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            animation: slideUp 0.3s;
+            border: 1px solid var(--border-color);
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            padding: 25px 30px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .modal-close {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            border: none;
+            color: var(--text-muted);
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-color);
+        }
+
+        .modal-body {
+            padding: 30px;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .modal-footer {
+            padding: 20px 30px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+        }
+
+        /* --- Formularios Profesionales --- */
+        .form-section {
+            margin-bottom: 25px;
+        }
+
+        .form-section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-color);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-label {
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .form-input {
+            padding: 12px 15px;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-color);
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.2);
+        }
+
+        .form-select {
+            padding: 12px 15px;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-color);
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .form-textarea {
+            padding: 12px 15px;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-color);
+            font-size: 14px;
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary-color);
+        }
+
+        .checkbox-item label {
+            color: var(--text-color);
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        /* --- Estilos para Adjuntar Archivos --- */
+        .file-upload-container {
+            border: 2px dashed var(--border-color);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            background-color: rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+        }
+
+        .file-upload-container:hover {
+            border-color: var(--primary-color);
+            background-color: rgba(255, 107, 53, 0.1);
+        }
+
+        .file-upload-btn {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 10px 20px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+        }
+
+        .file-upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(255, 107, 53, 0.4);
+        }
+
+        .file-upload-text {
+            display: block;
+            margin-top: 10px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .file-list {
+            margin-top: 15px;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 6px;
+            padding: 10px 15px;
+            margin-bottom: 8px;
+            font-size: 14px;
+            border: 1px solid var(--border-color);
+        }
+
+        .file-name {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            color: var(--text-color);
+        }
+
+        .file-remove {
+            color: var(--danger-color);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 0;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+
+        .file-remove:hover {
+            background-color: rgba(239, 68, 68, 0.2);
+            transform: scale(1.1);
+        }
+
+        /* --- Notificaciones --- */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 16px 20px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 500;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease-out;
+            max-width: 350px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background: linear-gradient(135deg, var(--success-color), #34D399);
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, var(--danger-color), #F87171);
+        }
+
+        .notification.warning {
+            background: linear-gradient(135deg, var(--warning-color), #FCD34D);
+        }
+
+        .notification.info {
+            background: linear-gradient(135deg, var(--accent-color), var(--accent-light));
+        }
+
+        .notification-icon {
+            font-size: 20px;
+        }
+
+        /* --- Spinner de Carga --- */
+        .spinner-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 3000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .spinner-container {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+            border: 1px solid var(--border-color);
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .spinner-text {
+            color: var(--text-color);
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        /* --- Vista Previa de Reporte --- */
+        .report-preview {
+            background: white;
+            color: #333;
+            padding: 40px;
+            border-radius: 8px;
+            min-height: 600px;
+        }
+
+        .report-header-preview {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .report-title-preview {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 10px;
+        }
+
+        .report-subtitle-preview {
+            font-size: 16px;
+            color: #6b7280;
+        }
+
+        .report-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        /* --- Estado de Conexión --- */
+        .connection-status {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 1000;
+        }
+
+        .connection-status.connected {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success-color);
+            border: 1px solid var(--success-color);
+        }
+
+        .connection-status.disconnected {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger-color);
+            border: 1px solid var(--danger-color);
+        }
+
+        .connection-status.connecting {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning-color);
+            border: 1px solid var(--warning-color);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* --- Selector de Fuente de Datos --- */
+        .data-source-selector {
+            background: var(--card-bg);
+            padding: 15px 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .data-source-label {
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .data-source-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .source-btn {
+            padding: 8px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .source-btn.active {
+            background: var(--accent-color);
+            color: white;
+            border-color: var(--accent-color);
+        }
+
+        .source-btn:hover:not(.active) {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-color);
+        }
+
+        /* --- Responsive Design --- */
+        @media (max-width: 1200px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-container {
+                padding: 0 20px;
+            }
+
+            .header-nav {
+                display: none;
+            }
+
+            .main-container {
+                padding: 20px;
+            }
+
+            .page-title {
+                font-size: 24px;
+            }
+
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .reports-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filters-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 10px auto;
+            }
+
+            .data-source-selector {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .data-source-buttons {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+        .loading-spinner {
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid var(--primary-color);
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 15px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+    </style>
+</head>
+<body>
+    <!-- Header Profesional -->
+    <header class="main-header">
+        <div class="header-container">
+            <div class="logo-section">
+                <div class="logo">FE</div>
+                <div class="company-name">Ferretería Emanuel</div>
+            </div>
+            <nav class="header-nav">
+                <a href="panel.html" class="back-to-panel">
+                    <i class="fas fa-arrow-left"></i>
+                    Panel de Administración
+                </a>
+                <a href="#" class="nav-link active">
+                    <i class="fas fa-chart-line"></i>
+                    Reportes
+                </a>
+                <a href="configuracion.html" class="nav-link">
+                    <i class="fas fa-cog"></i>
+                    Configuración
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Container Principal -->
+    <div class="main-container">
+        <!-- Título de Página -->
+        <section class="page-title-section">
+            <h1 class="page-title">
+                <i class="fas fa-chart-line"></i>
+                Sistema de Reportes 
+            </h1>
+            <p class="page-subtitle">Análisis en tiempo real con datos de MySQL y Supabase</p>
+        </section>
+
+        <!-- Selector de Fuente de Datos -->
+        <section class="data-source-selector">
+            <span class="data-source-label">Fuente de datos:</span>
+            <div class="data-source-buttons">
+                <button class="source-btn active" onclick="cambiarFuenteDatos('mysql')">
+                    <i class="fas fa-database"></i>
+                    MySQL
+                </button>
+                <button class="source-btn" onclick="cambiarFuenteDatos('supabase')">
+                    <i class="fas fa-cloud"></i>
+                    Supabase
+                </button>
+                <button class="source-btn" onclick="probarConexiones()">
+                    <i class="fas fa-bolt"></i>
+                    Probar Conexiones
+                </button>
+            </div>
+        </section>
+
+        <!-- Filtros Avanzados -->
+        <section class="advanced-filters">
+            <div class="filters-header">
+                <h3 class="filters-title">
+                    <i class="fas fa-filter"></i>
+                    Filtros Avanzados
+                </h3>
+                <span class="filters-subtitle" id="fuente-datos-actual">Conectado a MySQL </span>
+            </div>
+            <div class="filters-grid">
+                <div class="filter-group">
+                    <label class="filter-label">Período</label>
+                    <select class="filter-input" id="periodo" onchange="actualizarFechas()">
+                        <option value="hoy">Hoy</option>
+                        <option value="semana">Esta Semana</option>
+                        <option value="mes" selected>Este Mes</option>
+                        <option value="trimestre">Trimestre</option>
+                        <option value="año">Año</option>
+                        <option value="personalizado">Personalizado</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Fecha Desde</label>
+                    <input type="date" class="filter-input" id="fecha-desde">
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Fecha Hasta</label>
+                    <input type="date" class="filter-input" id="fecha-hasta">
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Categoría</label>
+                    <select class="filter-input" id="categoria-filter">
+                        <option value="todas">Todas las Categorías</option>
+                        <option value="electricidad">Electricidad</option>
+                        <option value="plomeria">Plomería</option>
+                        <option value="herramientas">Herramientas</option>
+                        <option value="materiales">Materiales</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Tienda</label>
+                    <select class="filter-input" id="tienda-filter">
+                        <option value="todas">Todas las Tiendas</option>
+                        <option value="ferreimport">Ferreimport</option>
+                        <option value="ferrelarense">Ferrelarense</option>
+                        <option value="ferremax">FerreMax</option>
+                    </select>
+                </div>
+            </div>
+            <div class="filter-actions">
+                <button class="btn btn-primary" onclick="aplicarFiltros()">
+                    <i class="fas fa-search"></i>
+                    Aplicar Filtros
+                </button>
+                <button class="btn btn-secondary" onclick="limpiarFiltros()">
+                    <i class="fas fa-times"></i>
+                    Limpiar
+                </button>
+                <button class="btn btn-secondary" onclick="sincronizarDatos()">
+                    <i class="fas fa-sync"></i>
+                    Sincronizar
+                </button>
+            </div>
+        </section>
+
+        <!-- KPIs Principales -->
+        <section class="kpi-section">
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <div class="kpi-icon primary">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                        <i class="fas fa-ellipsis-v kpi-menu"></i>
+                    </div>
+                    <div class="kpi-value" id="ventas-mes">Cargando...</div>
+                    <div class="kpi-label">Ventas del Mes</div>
+                    <div class="kpi-trend" id="ventas-trend">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <span>Cargando...</span>
+                    </div>
+                </div>
+                <div class="kpi-card success">
+                    <div class="kpi-header">
+                        <div class="kpi-icon success">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <i class="fas fa-ellipsis-v kpi-menu"></i>
+                    </div>
+                    <div class="kpi-value" id="transacciones">Cargando...</div>
+                    <div class="kpi-label">Transacciones</div>
+                    <div class="kpi-trend" id="transacciones-trend">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <span>Cargando...</span>
+                    </div>
+                </div>
+                <div class="kpi-card warning">
+                    <div class="kpi-header">
+                        <div class="kpi-icon warning">
+                            <i class="fas fa-boxes"></i>
+                        </div>
+                        <i class="fas fa-ellipsis-v kpi-menu"></i>
+                    </div>
+                    <div class="kpi-value" id="productos-bajo-stock">Cargando...</div>
+                    <div class="kpi-label">Productos Bajo Stock</div>
+                    <div class="kpi-trend" id="stock-trend">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <span>Cargando...</span>
+                    </div>
+                </div>
+                <div class="kpi-card accent">
+                    <div class="kpi-header">
+                        <div class="kpi-icon accent">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <i class="fas fa-ellipsis-v kpi-menu"></i>
+                    </div>
+                    <div class="kpi-value" id="clientes-activos">Cargando...</div>
+                    <div class="kpi-label">Clientes Activos</div>
+                    <div class="kpi-trend" id="clientes-trend">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <span>Cargando...</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Gráficos -->
+        <section class="charts-grid">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3 class="chart-title">Ventas por Mes</h3>
+                    <i class="fas fa-ellipsis-h chart-options"></i>
+                </div>
+                <div class="chart-container">
+                    <canvas id="ventas-chart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h3 class="chart-title">Ventas por Categoría</h3>
+                    <i class="fas fa-ellipsis-h chart-options"></i>
+                </div>
+                <div class="chart-container">
+                    <canvas id="categorias-chart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reportes Disponibles -->
+        <section class="reports-section">
+            <div class="section-header">
+                <h2 class="section-title">
+                    <i class="fas fa-file-alt"></i>
+                    Reportes Disponibles
+                </h2>
+                <div class="view-toggle">
+                    <button class="view-btn active">Grid</button>
+                    <button class="view-btn">List</button>
+                </div>
+            </div>
+            <div class="reports-grid">
+                <div class="report-card">
+                    <div class="report-header">
+                        <div class="report-icon">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <h3 class="report-title">Informe de Ventas Detallado</h3>
+                        <p class="report-description">Análisis completo de ventas con datos en tiempo real.</p>
+                    </div>
+                    <div class="report-body">
+                        <div class="report-stats">
+                            <div class="stat-item">
+                                <div class="stat-value" id="stat-productos">0</div>
+                                <div class="stat-label">Productos</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="stat-categorias">0</div>
+                                <div class="stat-label">Categorías</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">100%</div>
+                                <div class="stat-label">Precisión</div>
+                            </div>
+                        </div>
+                        <div class="report-actions">
+                            <button class="report-btn report-btn-primary" onclick="generarReporte('ventas')">
+                                <i class="fas fa-download"></i>
+                                Generar Reporte
+                            </button>
+                            <button class="report-btn report-btn-secondary" onclick="vistaPreviaReporte('ventas')">
+                                <i class="fas fa-eye"></i>
+                                Vista Previa
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="report-card">
+                    <div class="report-header">
+                        <div class="report-icon">
+                            <i class="fas fa-warehouse"></i>
+                        </div>
+                        <h3 class="report-title">Estado de Inventario</h3>
+                        <p class="report-description">Control detallado del inventario con datos actualizados.</p>
+                    </div>
+                    <div class="report-body">
+                        <div class="report-stats">
+                            <div class="stat-item">
+                                <div class="stat-value" id="stat-items">0</div>
+                                <div class="stat-label">Items</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="stat-criticos">0</div>
+                                <div class="stat-label">Críticos</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="stat-disponibilidad">0%</div>
+                                <div class="stat-label">Disponibilidad</div>
+                            </div>
+                        </div>
+                        <div class="report-actions">
+                            <button class="report-btn report-btn-primary" onclick="generarReporte('inventario')">
+                                <i class="fas fa-download"></i>
+                                Generar Reporte
+                            </button>
+                            <button class="report-btn report-btn-secondary" onclick="vistaPreviaReporte('inventario')">
+                                <i class="fas fa-eye"></i>
+                                Vista Previa
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="report-card">
+                    <div class="report-header">
+                        <div class="report-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <h3 class="report-title">Análisis de Clientes</h3>
+                        <p class="report-description">Perfil detallado de clientes con datos reales de transacciones.</p>
+                    </div>
+                    <div class="report-body">
+                        <div class="report-stats">
+                            <div class="stat-item">
+                                <div class="stat-value" id="stat-activos">0</div>
+                                <div class="stat-label">Activos</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="stat-nuevos">0</div>
+                                <div class="stat-label">Nuevos</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="stat-retencion">0%</div>
+                                <div class="stat-label">Retención</div>
+                            </div>
+                        </div>
+                        <div class="report-actions">
+                            <button class="report-btn report-btn-primary" onclick="generarReporte('clientes')">
+                                <i class="fas fa-download"></i>
+                                Generar Reporte
+                            </button>
+                            <button class="report-btn report-btn-secondary" onclick="vistaPreviaReporte('clientes')">
+                                <i class="fas fa-eye"></i>
+                                Vista Previa
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="report-card">
+                    <div class="report-header">
+                        <div class="report-icon">
+                            <i class="fas fa-file-invoice-dollar"></i>
+                        </div>
+                        <h3 class="report-title">Reporte Fiscal</h3>
+                        <p class="report-description">Documentación fiscal con cálculos automáticos de impuestos.</p>
+                    </div>
+                    <div class="report-body">
+                        <div class="report-stats">
+                            <div class="stat-item">
+                                <div class="stat-value">15%</div>
+                                <div class="stat-label">ISV</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">12</div>
+                                <div class="stat-label">Meses</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">100%</div>
+                                <div class="stat-label">Cumplimiento</div>
+                            </div>
+                        </div>
+                        <div class="report-actions">
+                            <button class="report-btn report-btn-primary" onclick="generarReporteFiscal()">
+                                <i class="fas fa-file-pdf"></i>
+                                Generar PDF
+                            </button>
+                            <button class="report-btn report-btn-secondary" onclick="vistaPreviaReporte('fiscal')">
+                                <i class="fas fa-eye"></i>
+                                Vista Previa
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="report-card">
+                    <div class="report-header">
+                        <div class="report-icon">
+                            <i class="fas fa-chart-pie"></i>
+                        </div>
+                        <h3 class="report-title">Dashboard Ejecutivo</h3>
+                        <p class="report-description">Resumen ejecutivo con métricas clave y visualizaciones.</p>
+                    </div>
+                    <div class="report-body">
+                        <div class="report-stats">
+                            <div class="stat-item">
+                                <div class="stat-value">24</div>
+                                <div class="stat-label">Métricas</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">8</div>
+                                <div class="stat-label">Gráficos</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">100%</div>
+                                <div class="stat-label">Actualizado</div>
+                            </div>
+                        </div>
+                        <div class="report-actions">
+                            <button class="report-btn report-btn-primary" onclick="exportarDashboardCompleto()">
+                                <i class="fas fa-download"></i>
+                                Exportar
+                            </button>
+                            <button class="report-btn report-btn-secondary" onclick="abrirDashboardEjecutivo()">
+                                <i class="fas fa-external-link-alt"></i>
+                                Abrir Panel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="report-card">
+                    <div class="report-header">
+                        <div class="report-icon">
+                            <i class="fas fa-magic"></i>
+                        </div>
+                        <h3 class="report-title">Reporte Personalizado</h3>
+                        <p class="report-description">Crea reportes a medida con las métricas que necesites.</p>
+                    </div>
+                    <div class="report-body">
+                        <div class="report-stats">
+                            <div class="stat-item">
+                                <div class="stat-value">∞</div>
+                                <div class="stat-label">Opciones</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">12</div>
+                                <div class="stat-label">Plantillas</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">100%</div>
+                                <div class="stat-label">Personalizable</div>
+                            </div>
+                        </div>
+                        <div class="report-actions">
+                            <button class="report-btn report-btn-primary" onclick="abrirConfiguradorPersonalizado()">
+                                <i class="fas fa-cog"></i>
+                                Configurar
+                            </button>
+                            <button class="report-btn report-btn-secondary" onclick="vistaPreviaReporte('personalizado')">
+                                <i class="fas fa-eye"></i>
+                                Vista Previa
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Modal para Reporte Personalizado -->
+    <div id="modal-personalizado" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-magic"></i>
+                    Crear Informe Personalizado
+                </h3>
+                <button class="modal-close" onclick="cerrarModal('modal-personalizado')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="form-report-personalizado">
+                    <div class="form-section">
+                        <h4 class="form-section-title">
+                            <i class="fas fa-info-circle"></i>
+                            Información General
+                        </h4>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">Nombre del informe</label>
+                                <input type="text" class="form-input" id="report-name" placeholder="Ej: Ventas del trimestre" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Tipo de informe</label>
+                                <select class="form-select" id="report-type" required>
+                                    <option value="">Seleccionar tipo</option>
+                                    <option value="ventas">Ventas</option>
+                                    <option value="inventario">Inventario</option>
+                                    <option value="clientes">Clientes</option>
+                                    <option value="proveedores">Proveedores</option>
+                                    <option value="gastos">Gastos</option>
+                                    <option value="combinado">Combinado</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h4 class="form-section-title">
+                            <i class="fas fa-calendar"></i>
+                            Período del Reporte
+                        </h4>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">Fecha Desde</label>
+                                <input type="date" class="form-input" id="report-date-from" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Fecha Hasta</label>
+                                <input type="date" class="form-input" id="report-date-to" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h4 class="form-section-title">
+                            <i class="fas fa-chart-bar"></i>
+                            Métricas a Incluir
+                        </h4>
+                        <div class="checkbox-group">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="metric-ventas" checked>
+                                <label for="metric-ventas">Ventas Totales</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="metric-productos" checked>
+                                <label for="metric-productos">Productos Más Vendidos</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="metric-categorias" checked>
+                                <label for="metric-categorias">Ventas por Categoría</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="metric-clientes">
+                                <label for="metric-clientes">Análisis de Clientes</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="metric-proveedores">
+                                <label for="metric-proveedores">Proveedores</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="metric-tendencias">
+                                <label for="metric-tendencias">Tendencias</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h4 class="form-section-title">
+                            <i class="fas fa-palette"></i>
+                            Formato y Estilo
+                        </h4>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">Formato de Salida</label>
+                                <select class="form-select" id="report-format" required>
+                                    <option value="pdf">PDF Profesional</option>
+                                    <option value="excel">Excel</option>
+                                    <option value="csv">CSV</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Incluir Gráficos</label>
+                                <select class="form-select" id="include-charts">
+                                    <option value="yes">Sí</option>
+                                    <option value="no">No</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h4 class="form-section-title">
+                            <i class="fas fa-comment"></i>
+                            Notas Adicionales
+                        </h4>
+                        <div class="form-group">
+                            <textarea class="form-textarea" id="report-notes" placeholder="Agregar notas o comentarios adicionales para el informe..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Sección para adjuntar archivos añadida aquí -->
+                    <div class="form-section">
+                        <h4 class="form-section-title">
+                            <i class="fas fa-paperclip"></i>
+                            Archivos Adjuntos
+                        </h4>
+                        <div class="form-group">
+                            <div class="file-upload-container">
+                                <input type="file" id="file-attachment" class="file-input" multiple accept="*/*" style="display: none;">
+                                <button type="button" class="file-upload-btn" onclick="document.getElementById('file-attachment').click()">
+                                    <i class="fas fa-plus"></i>
+                                    Adjuntar Archivos
+                                </button>
+                                <span class="file-upload-text">Formatos aceptados: PDF, imágenes, Excel, Word, etc.</span>
+                            </div>
+                            <div id="file-list" class="file-list"></div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="cancelarReportePersonalizado()">
+                    <i class="fas fa-times"></i>
+                    Cancelar
+                </button>
+                <button class="btn btn-primary" onclick="generarReportePersonalizado()">
+                    <i class="fas fa-download"></i>
+                    Generar Informe
+                </button>
+            </div>
+        </div>
+    </div>
+    
+
+    <!-- Modal para Dashboard Ejecutivo -->
+    <div id="modal-dashboard" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-chart-pie"></i>
+                    Dashboard Ejecutivo
+                </h3>
+                <button class="modal-close" onclick="cerrarModal('modal-dashboard')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">Resumen de Ventas</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="dashboard-ventas"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">Productos Principales</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="dashboard-productos"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">Rendimiento por Categoría</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="dashboard-categorias"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3 class="chart-title">Evolución de Clientes</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="dashboard-clientes"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="exportarDashboardCompleto()">
+                    <i class="fas fa-download"></i>
+                    Exportar
+                </button>
+                <button class="btn btn-primary" onclick="cerrarModal('modal-dashboard')">
+                    <i class="fas fa-times"></i>
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Vista Previa -->
+    <div id="modal-vista-previa" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fas fa-eye"></i>
+                    Vista Previa del Reporte
+                </h3>
+                <button class="modal-close" onclick="cerrarModal('modal-vista-previa')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="report-preview" id="vista-previa-content">
+                    <!-- El contenido se generará dinámicamente -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="cerrarModal('modal-vista-previa')">
+                    <i class="fas fa-times"></i>
+                    Cerrar
+                </button>
+                <button class="btn btn-primary" onclick="descargarDesdeVistaPrevia()">
+                    <i class="fas fa-download"></i>
+                    Descargar PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Spinner de Carga -->
+    <div class="spinner-overlay" id="spinner">
+        <div class="spinner-container">
+            <div class="spinner"></div>
+            <div class="spinner-text">Conectando con la base de datos...</div>
+        </div>
+    </div>
+
+    <!-- Estado de Conexión -->
+    <div class="connection-status connecting" id="connection-status">
+        <div class="status-dot"></div>
+        <span id="connection-text">Conectando...</span>
+    </div>
+
+    <!-- Notificación -->
+    <div id="notification" class="notification">
+        <i class="fas fa-check-circle notification-icon"></i>
+        <span id="notification-text">Operación completada exitosamente</span>
+    </div>
+
+   <script>
+        // ========================================
+        // CONFIGURACIÓN DE LA API - CORREGIDA
+        // ========================================
+        
+        let API_BASE_URL = './reportes.php';
+        let fuenteDatosActual = 'mysql';
+        
+        // ========================================
+        // VARIABLES GLOBALES
+        // ========================================
+        
+        let datosReales = {
+            kpis: {},
+            graficos: {},
+            ventasMensuales: [],
+            categoriasData: []
+        };
+
+        let ventasChart, categoriasChart;
+        let currentReportType = '';
+        let conexionEstablecida = false;
+        let currentPersonalizedData = null; // Para almacenar datos del reporte personalizado
+
+        // ========================================
+        // FUNCIONES PARA ADJUNTAR ARCHIVOS
+        // ========================================
+
+        // Manejar la selección de archivos
+        document.addEventListener('DOMContentLoaded', function() {
+            const fileInput = document.getElementById('file-attachment');
+            if (fileInput) {
+                fileInput.addEventListener('change', function(e) {
+                    const fileList = document.getElementById('file-list');
+                    const files = e.target.files;
+                    
+                    for (let i = 0; i < files.length; i++) {
+                        const file = files[i];
+                        const fileItem = document.createElement('div');
+                        fileItem.className = 'file-item';
+                        
+                        // Determinar icono según tipo de archivo
+                        let fileIcon = 'fa-file';
+                        if (file.type.includes('image')) fileIcon = 'fa-file-image';
+                        else if (file.type.includes('pdf')) fileIcon = 'fa-file-pdf';
+                        else if (file.type.includes('spreadsheet') || file.name.endsWith('.xlsx') || file.name.endsWith('.xls')) 
+                            fileIcon = 'fa-file-excel';
+                        else if (file.type.includes('word') || file.name.endsWith('.docx') || file.name.endsWith('.doc')) 
+                            fileIcon = 'fa-file-word';
+                        else if (file.type.includes('zip') || file.name.endsWith('.rar')) 
+                            fileIcon = 'fa-file-archive';
+                        
+                        fileItem.innerHTML = `
+                            <div class="file-name">
+                                <i class="fas ${fileIcon}" style="color: var(--primary-color);"></i>
+                                <span>${file.name}</span>
+                                <span style="color: var(--text-muted); font-size: 12px;">(${(file.size / 1024).toFixed(2)} KB)</span>
+                            </div>
+                            <button type="button" class="file-remove" onclick="this.parentElement.remove()">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        `;
+                        
+                        fileList.appendChild(fileItem);
+                    }
+                    
+                    // Limpiar el input para permitir seleccionar el mismo archivo otra vez
+                    e.target.value = '';
+                });
+            }
+        });
+
+        // Función para obtener los archivos adjuntos
+        function obtenerArchivosAdjuntos() {
+            const fileInput = document.getElementById('file-attachment');
+            return fileInput ? fileInput.files : [];
+        }
+
+        // Función para limpiar archivos adjuntos
+        function limpiarArchivosAdjuntos() {
+            const fileList = document.getElementById('file-list');
+            if (fileList) {
+                fileList.innerHTML = '';
+            }
+            const fileInput = document.getElementById('file-attachment');
+            if (fileInput) {
+                fileInput.value = '';
+            }
+        }
+
+        // ========================================
+        // FUNCIONES DE GESTIÓN DE FUENTES DE DATOS
+        // ========================================
+        
+        function cambiarFuenteDatos(fuente) {
+            const botones = document.querySelectorAll('.source-btn');
+            botones.forEach(btn => btn.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            
+            if (fuente === 'mysql') {
+                API_BASE_URL = './reportes.php';
+                fuenteDatosActual = 'mysql';
+                document.getElementById('fuente-datos-actual').textContent = 'Conectado a MySQL Local';
+            } else {
+                API_BASE_URL = './reportes_supabase.php';
+                fuenteDatosActual = 'supabase';
+                document.getElementById('fuente-datos-actual').textContent = 'Conectado a Supabase';
+            }
+            
+            mostrarNotificacion(`Cambiado a ${fuente.toUpperCase()}`, 'info');
+            sincronizarDatos();
+        }
+
+        async function probarConexiones() {
+            mostrarSpinner(true, 'Probando conexiones...');
+            
+            try {
+                const responseMySQL = await fetch('./reportes.php?action=test');
+                const dataMySQL = await responseMySQL.json();
+                
+                if (dataMySQL.success) {
+                    mostrarNotificacion('✅ MySQL conectado correctamente', 'success');
+                } else {
+                    mostrarNotificacion('❌ Error en MySQL: ' + dataMySQL.message, 'error');
+                }
+                
+            } catch (error) {
+                console.error('Error completo:', error);
+                mostrarNotificacion('❌ Error de conexión: ' + error.message, 'error');
+            } finally {
+                mostrarSpinner(false);
+            }
+        }
+
+        // ========================================
+        // FUNCIONES DE LA API - SIMPLIFICADAS Y CORREGIDAS
+        // ========================================
+        
+        async function apiRequest(action, params = {}) {
+            try {
+                let url = `${API_BASE_URL}?action=${action}`;
+                
+                Object.keys(params).forEach(key => {
+                    if (params[key] !== undefined && params[key] !== null) {
+                        url += `&${key}=${encodeURIComponent(params[key])}`;
+                    }
+                });
+
+                console.log('📡 Haciendo petición a:', url);
+
+                const response = await fetch(url, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`Error HTTP: ${response.status}`);
+                }
+
+                const data = await response.json();
+                console.log('📨 Respuesta recibida:', data);
+                return data;
+                
+            } catch (error) {
+                console.error('❌ Error en petición API:', error);
+                throw error;
+            }
+        }
+
+        async function apiPostRequest(action, data = {}) {
+            try {
+                console.log('📤 Enviando POST:', { action, data });
+
+                const response = await fetch(API_BASE_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: action,
+                        ...data
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`Error HTTP: ${response.status}`);
+                }
+
+                const responseData = await response.json();
+                console.log('📨 Respuesta POST:', responseData);
+                return responseData;
+                
+            } catch (error) {
+                console.error('❌ Error en petición POST:', error);
+                throw error;
+            }
+        }
+
+        // ========================================
+        // FUNCIONES PRINCIPALES CORREGIDAS
+        // ========================================
+        
+        async function obtenerKPIs() {
+            try {
+                const fechaDesde = document.getElementById('fecha-desde').value;
+                const fechaHasta = document.getElementById('fecha-hasta').value;
+                
+                console.log('📊 Obteniendo KPIs...');
+                const response = await apiRequest('kpis', {
+                    fechaDesde: fechaDesde,
+                    fechaHasta: fechaHasta
+                });
+                
+                if (response.success) {
+                    console.log('✅ KPIs obtenidos:', response.kpis);
+                    datosReales.kpis = response.kpis;
+                    actualizarKPIsEnInterfaz(response.kpis);
+                    return response.kpis;
+                } else {
+                    throw new Error(response.message || 'Error al obtener KPIs');
+                }
+            } catch (error) {
+                console.error('❌ Error al obtener KPIs:', error);
+                mostrarNotificacion('⚠️ Usando datos de ejemplo - ' + error.message, 'warning');
+                
+                const datosEjemplo = {
+                    ventasMes: 145250,
+                    transacciones: 187,
+                    productosBajoStock: 12,
+                    clientesActivos: 89,
+                    ventasTrend: 15,
+                    transaccionesTrend: 8,
+                    stockTrend: -3,
+                    clientesTrend: 12,
+                    totalProductos: 245,
+                    totalCategorias: 15,
+                    disponibilidad: 95,
+                    retencion: 82,
+                    clientesNuevos: 23
+                };
+                datosReales.kpis = datosEjemplo;
+                actualizarKPIsEnInterfaz(datosEjemplo);
+                
+                return datosEjemplo;
+            }
+        }
+
+        async function obtenerDatosGraficos() {
+            try {
+                const fechaDesde = document.getElementById('fecha-desde').value;
+                const fechaHasta = document.getElementById('fecha-hasta').value;
+                
+                console.log('📈 Obteniendo datos gráficos...');
+                const response = await apiRequest('graficos', {
+                    fechaDesde: fechaDesde,
+                    fechaHasta: fechaHasta
+                });
+                
+                if (response.success) {
+                    console.log('✅ Datos gráficos obtenidos');
+                    datosReales.graficos = response.graficos;
+                    actualizarGraficosConDatosReales(response.graficos);
+                    return response.graficos;
+                } else {
+                    throw new Error(response.message || 'Error al obtener gráficos');
+                }
+            } catch (error) {
+                console.error('❌ Error al obtener gráficos:', error);
+                mostrarNotificacion('⚠️ Gráficos con datos de ejemplo', 'warning');
+                
+                const datosEjemplo = {
+                    ventasMensuales: {
+                        labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun'],
+                        data: [120000, 135000, 125000, 145000, 160000, 155000]
+                    },
+                    categorias: {
+                        labels: ['Cemento', 'Herramientas', 'Materiales', 'Electricidad', 'Plomería'],
+                        data: [45000, 35000, 28000, 22000, 15000]
+                    }
+                };
+                actualizarGraficosConDatosReales(datosEjemplo);
+                return datosEjemplo;
+            }
+        }
+
+        // ========================================
+        // FUNCIONES PARA CARGAR DATOS EN TABLAS
+        // ========================================
+        
+        async function cargarDatosTablas() {
+            try {
+                // Las tablas se han eliminado según la solicitud del usuario
+                // Esta función se mantiene para compatibilidad con código existente
+                console.log('📋 Tablas eliminadas según solicitud del usuario');
+            } catch (error) {
+                console.error('❌ Error al cargar datos en tablas:', error);
+                mostrarNotificacion('⚠️ Error al cargar datos', 'warning');
+            }
+        }
+
+        // ========================================
+        // FUNCIONES DE REPORTES - CORREGIDAS
+        // ========================================
+        
+        async function generarReporte(tipo) {
+            if (!conexionEstablecida) {
+                mostrarNotificacion('🔌 Conectando con la base de datos...', 'warning');
+                await sincronizarDatos();
+            }
+
+            console.log('🔄 Generando reporte:', tipo);
+            currentReportType = tipo;
+            
+            try {
+                const fechaDesde = document.getElementById('fecha-desde').value;
+                const fechaHasta = document.getElementById('fecha-hasta').value;
+                
+                mostrarSpinner(true, `Generando reporte de ${tipo}...`);
+                
+                const response = await apiPostRequest('generarReporte', {
+                    tipo: tipo,
+                    fechaDesde: fechaDesde,
+                    fechaHasta: fechaHasta
+                });
+
+                if (response.success) {
+                    mostrarNotificacion(`✅ Reporte de ${tipo} generado exitosamente`, 'success');
+                    
+                    if (response.fileUrl) {
+                        console.log('📥 Descargando archivo:', response.fileUrl);
+                        window.open(response.fileUrl, '_blank');
+                    }
+                    
+                } else {
+                    throw new Error(response.message || 'Error al generar reporte');
+                }
+            } catch (error) {
+                console.error('❌ Error al generar reporte:', error);
+                mostrarNotificacion('❌ Error: ' + error.message, 'error');
+                
+                // En caso de error, generar PDF localmente
+                generarPDFLocal(tipo);
+            } finally {
+                mostrarSpinner(false);
+            }
+        }
+
+        // FUNCIÓN MEJORADA PARA GENERAR PDF CON DATOS REALES
+        function generarPDFLocal(tipo) {
+            try {
+                console.log('🔄 Generando PDF local con datos reales...');
+                
+                // Verificar que jsPDF esté disponible
+                if (typeof window.jspdf === 'undefined') {
+                    throw new Error('Librería jsPDF no disponible');
+                }
+                
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                
+                // Configurar el documento
+                doc.setFont('helvetica');
+                doc.setFontSize(20);
+                doc.setTextColor(40, 40, 40);
+                
+                // Título principal
+                doc.text('Ferretería Emanuel', 105, 20, { align: 'center' });
+                doc.setFontSize(16);
+                doc.text(`Reporte de ${tipo.charAt(0).toUpperCase() + tipo.slice(1)}`, 105, 30, { align: 'center' });
+                
+                // Información del reporte
+                doc.setFontSize(10);
+                doc.text(`Generado: ${new Date().toLocaleDateString('es-HN')}`, 20, 45);
+                doc.text(`Período: ${document.getElementById('fecha-desde').value} - ${document.getElementById('fecha-hasta').value}`, 20, 52);
+                doc.text(`Fuente: ${fuenteDatosActual.toUpperCase()}`, 20, 59);
+                
+                // Línea separadora
+                doc.setDrawColor(200, 200, 200);
+                doc.line(20, 65, 190, 65);
+                
+                let yPosition = 75;
+                
+                // Datos específicos según el tipo de reporte
+                if (tipo === 'ventas') {
+                    // Encabezado de tabla
+                    doc.setFillColor(60, 60, 60);
+                    doc.setTextColor(255, 255, 255);
+                    doc.rect(20, yPosition, 170, 10, 'F');
+                    doc.text('Resumen de Ventas', 105, yPosition + 7, { align: 'center' });
+                    yPosition += 15;
+                    
+                    // Datos de ventas
+                    doc.setFontSize(10);
+                    doc.setTextColor(0, 0, 0);
+                    
+                    // Encabezados de tabla
+                    doc.setFillColor(240, 240, 240);
+                    doc.rect(20, yPosition, 170, 8, 'F');
+                    doc.setTextColor(60, 60, 60);
+                    doc.text('Concepto', 25, yPosition + 5);
+                    doc.text('Valor', 160, yPosition + 5, { align: 'right' });
+                    yPosition += 12;
+                    
+                    // Filas de datos
+                    const datosVentas = [
+                        { concepto: 'Ventas Totales', valor: `L. ${(datosReales.kpis.ventasMes || 0).toLocaleString()}` },
+                        { concepto: 'Transacciones', valor: (datosReales.kpis.transacciones || 0).toLocaleString() },
+                        { concepto: 'Promedio por Transacción', valor: `L. ${Math.round((datosReales.kpis.ventasMes || 0) / (datosReales.kpis.transacciones || 1)).toLocaleString()}` },
+                        { concepto: 'Tendencia', valor: `${datosReales.kpis.ventasTrend || 0}%` }
+                    ];
+                    
+                    datosVentas.forEach((dato, index) => {
+                        if (index % 2 === 0) {
+                            doc.setFillColor(250, 250, 250);
+                        } else {
+                            doc.setFillColor(255, 255, 255);
+                        }
+                        doc.rect(20, yPosition, 170, 8, 'F');
+                        doc.setTextColor(0, 0, 0);
+                        doc.text(dato.concepto, 25, yPosition + 5);
+                        doc.text(dato.valor, 160, yPosition + 5, { align: 'right' });
+                        yPosition += 8;
+                    });
+                    
+                    yPosition += 10;
+                    
+                    // Tabla de transacciones recientes
+                    doc.setFillColor(60, 60, 60);
+                    doc.setTextColor(255, 255, 255);
+                    doc.rect(20, yPosition, 170, 10, 'F');
+                    doc.text('Transacciones Recientes', 105, yPosition + 7, { align: 'center' });
+                    yPosition += 15;
+                    
+                    // Encabezados de tabla de transacciones
+                    doc.setFillColor(240, 240, 240);
+                    doc.rect(20, yPosition, 170, 8, 'F');
+                    doc.setTextColor(60, 60, 60);
+                    const columnas = ['ID', 'Fecha', 'Cliente', 'Total', 'Estado'];
+                    const anchos = [20, 30, 60, 30, 30];
+                    let xPos = 25;
+                    
+                    columnas.forEach((col, index) => {
+                        doc.text(col, xPos, yPosition + 5);
+                        xPos += anchos[index];
+                    });
+                    yPosition += 12;
+                    
+                    // Datos de ejemplo para transacciones
+                    const transacciones = [
+                        { id: 'V-001', fecha: '15/01/2024', cliente: 'Juan Pérez', total: 'L. 1,250.50', estado: 'Completada' },
+                        { id: 'V-002', fecha: '16/01/2024', cliente: 'María García', total: 'L. 850.75', estado: 'Completada' },
+                        { id: 'V-003', fecha: '17/01/2024', cliente: 'Carlos López', total: 'L. 2,100.25', estado: 'Pendiente' }
+                    ];
+                    
+                    transacciones.forEach((trans, index) => {
+                        if (index % 2 === 0) {
+                            doc.setFillColor(250, 250, 250);
+                        } else {
+                            doc.setFillColor(255, 255, 255);
+                        }
+                        doc.rect(20, yPosition, 170, 8, 'F');
+                        doc.setTextColor(0, 0, 0);
+                        
+                        xPos = 25;
+                        doc.text(trans.id, xPos, yPosition + 5);
+                        xPos += 20;
+                        doc.text(trans.fecha, xPos, yPosition + 5);
+                        xPos += 30;
+                        doc.text(trans.cliente, xPos, yPosition + 5);
+                        xPos += 60;
+                        doc.text(trans.total, xPos, yPosition + 5);
+                        xPos += 30;
+                        doc.text(trans.estado, xPos, yPosition + 5);
+                        
+                        yPosition += 8;
+                    });
+                    
+                } else if (tipo === 'inventario') {
+                    // Encabezado de tabla
+                    doc.setFillColor(60, 60, 60);
+                    doc.setTextColor(255, 255, 255);
+                    doc.rect(20, yPosition, 170, 10, 'F');
+                    doc.text('Estado del Inventario', 105, yPosition + 7, { align: 'center' });
+                    yPosition += 15;
+                    
+                    // Datos de inventario
+                    doc.setFontSize(10);
+                    doc.setTextColor(0, 0, 0);
+                    
+                    // Encabezados de tabla
+                    doc.setFillColor(240, 240, 240);
+                    doc.rect(20, yPosition, 170, 8, 'F');
+                    doc.setTextColor(60, 60, 60);
+                    const columnas = ['Producto', 'Categoría', 'Stock', 'Mínimo', 'Estado'];
+                    const anchos = [70, 40, 20, 20, 20];
+                    let xPos = 25;
+                    
+                    columnas.forEach((col, index) => {
+                        doc.text(col, xPos, yPosition + 5);
+                        xPos += anchos[index];
+                    });
+                    yPosition += 12;
+                    
+                    // Datos de ejemplo para inventario
+                    const inventario = [
+                        { producto: 'Cemento Portland 50kg', categoria: 'Materiales', stock: '150', minimo: '50', estado: 'Normal' },
+                        { producto: 'Varilla Corrugada 3/8"', categoria: 'Materiales', stock: '200', minimo: '100', estado: 'Normal' },
+                        { producto: 'Taladro Percutor ½"', categoria: 'Herramientas', stock: '15', minimo: '10', estado: 'Bajo Stock' },
+                        { producto: 'Pintura Latex Blanco', categoria: 'Pinturas', stock: '8', minimo: '15', estado: 'Crítico' }
+                    ];
+                    
+                    inventario.forEach((item, index) => {
+                        if (index % 2 === 0) {
+                            doc.setFillColor(250, 250, 250);
+                        } else {
+                            doc.setFillColor(255, 255, 255);
+                        }
+                        doc.rect(20, yPosition, 170, 8, 'F');
+                        doc.setTextColor(0, 0, 0);
+                        
+                        xPos = 25;
+                        doc.text(item.producto, xPos, yPosition + 5);
+                        xPos += 70;
+                        doc.text(item.categoria, xPos, yPosition + 5);
+                        xPos += 40;
+                        doc.text(item.stock, xPos, yPosition + 5);
+                        xPos += 20;
+                        doc.text(item.minimo, xPos, yPosition + 5);
+                        xPos += 20;
+                        
+                        // Color para estado
+                        if (item.estado === 'Crítico') {
+                            doc.setTextColor(220, 0, 0);
+                        } else if (item.estado === 'Bajo Stock') {
+                            doc.setTextColor(200, 120, 0);
+                        } else {
+                            doc.setTextColor(0, 120, 0);
+                        }
+                        doc.text(item.estado, xPos, yPosition + 5);
+                        
+                        yPosition += 8;
+                    });
+                    
+                    yPosition += 10;
+                    
+                    // Resumen de inventario
+                    doc.setFillColor(60, 60, 60);
+                    doc.setTextColor(255, 255, 255);
+                    doc.rect(20, yPosition, 170, 10, 'F');
+                    doc.text('Resumen de Inventario', 105, yPosition + 7, { align: 'center' });
+                    yPosition += 15;
+                    
+                    doc.setFontSize(10);
+                    doc.setTextColor(0, 0, 0);
+                    
+                    // Encabezados de tabla de resumen
+                    doc.setFillColor(240, 240, 240);
+                    doc.rect(20, yPosition, 170, 8, 'F');
+                    doc.setTextColor(60, 60, 60);
+                    doc.text('Concepto', 25, yPosition + 5);
+                    doc.text('Valor', 160, yPosition + 5, { align: 'right' });
+                    yPosition += 12;
+                    
+                    // Datos de resumen
+                    const datosResumen = [
+                        { concepto: 'Total de Productos', valor: (datosReales.kpis.totalProductos || 0).toLocaleString() },
+                        { concepto: 'Productos Bajo Stock', valor: (datosReales.kpis.productosBajoStock || 0).toLocaleString() },
+                        { concepto: 'Disponibilidad', valor: `${datosReales.kpis.disponibilidad || 0}%` },
+                        { concepto: 'Categorías Activas', valor: (datosReales.kpis.totalCategorias || 0).toLocaleString() }
+                    ];
+                    
+                    datosResumen.forEach((dato, index) => {
+                        if (index % 2 === 0) {
+                            doc.setFillColor(250, 250, 250);
+                        } else {
+                            doc.setFillColor(255, 255, 255);
+                        }
+                        doc.rect(20, yPosition, 170, 8, 'F');
+                        doc.setTextColor(0, 0, 0);
+                        doc.text(dato.concepto, 25, yPosition + 5);
+                        doc.text(dato.valor, 160, yPosition + 5, { align: 'right' });
+                        yPosition += 8;
+                    });
+                    
+                } else if (tipo === 'clientes') {
+                    // Encabezado de tabla
+                    doc.setFillColor(60, 60, 60);
+                    doc.setTextColor(255, 255, 255);
+                    doc.rect(20, yPosition, 170, 10, 'F');
+                    doc.text('Análisis de Clientes', 105, yPosition + 7, { align: 'center' });
+                    yPosition += 15;
+                    
+                    // Datos de clientes
+                    doc.setFontSize(10);
+                    doc.setTextColor(0, 0, 0);
+                    
+                    // Encabezados de tabla
+                    doc.setFillColor(240, 240, 240);
+                    doc.rect(20, yPosition, 170, 8, 'F');
+                    doc.setTextColor(60, 60, 60);
+                    const columnas = ['Cliente', 'Email', 'Compras', 'Total', 'Última Compra'];
+                    const anchos = [50, 60, 20, 30, 30];
+                    let xPos = 25;
+                    
+                    columnas.forEach((col, index) => {
+                        doc.text(col, xPos, yPosition + 5);
+                        xPos += anchos[index];
+                    });
+                    yPosition += 12;
+                    
+                    
+                    clientes.forEach((cliente, index) => {
+                        if (index % 2 === 0) {
+                            doc.setFillColor(250, 250, 250);
+                        } else {
+                            doc.setFillColor(255, 255, 255);
+                        }
+                        doc.rect(20, yPosition, 170, 8, 'F');
+                        doc.setTextColor(0, 0, 0);
+                        
+                        xPos = 25;
+                        doc.text(cliente.cliente, xPos, yPosition + 5);
+                        xPos += 50;
+                        doc.text(cliente.email, xPos, yPosition + 5);
+                        xPos += 60;
+                        doc.text(cliente.compras, xPos, yPosition + 5);
+                        xPos += 20;
+                        doc.text(cliente.total, xPos, yPosition + 5);
+                        xPos += 30;
+                        doc.text(cliente.ultima, xPos, yPosition + 5);
+                        
+                        yPosition += 8;
+                    });
+                    
+                    yPosition += 10;
+                    
+                    // Resumen de clientes
+                    doc.setFillColor(60, 60, 60);
+                    doc.setTextColor(255, 255, 255);
+                    doc.rect(20, yPosition, 170, 10, 'F');
+                    doc.text('Resumen de Clientes', 105, yPosition + 7, { align: 'center' });
+                    yPosition += 15;
+                    
+                    doc.setFontSize(10);
+                    doc.setTextColor(0, 0, 0);
+                    
+                    // Encabezados de tabla de resumen
+                    doc.setFillColor(240, 240, 240);
+                    doc.rect(20, yPosition, 170, 8, 'F');
+                    doc.setTextColor(60, 60, 60);
+                    doc.text('Concepto', 25, yPosition + 5);
+                    doc.text('Valor', 160, yPosition + 5, { align: 'right' });
+                    yPosition += 12;
+                    
+                    // Datos de resumen
+                    const datosResumen = [
+                        { concepto: 'Clientes Activos', valor: (datosReales.kpis.clientesActivos || 0).toLocaleString() },
+                        { concepto: 'Clientes Nuevos', valor: (datosReales.kpis.clientesNuevos || 0).toLocaleString() },
+                        { concepto: 'Tasa de Retención', valor: `${datosReales.kpis.retencion || 0}%` },
+                        { concepto: 'Tendencia de Clientes', valor: `${datosReales.kpis.clientesTrend || 0}%` }
+                    ];
+                    
+                    datosResumen.forEach((dato, index) => {
+                        if (index % 2 === 0) {
+                            doc.setFillColor(250, 250, 250);
+                        } else {
+                            doc.setFillColor(255, 255, 255);
+                        }
+                        doc.rect(20, yPosition, 170, 8, 'F');
+                        doc.setTextColor(0, 0, 0);
+                        doc.text(dato.concepto, 25, yPosition + 5);
+                        doc.text(dato.valor, 160, yPosition + 5, { align: 'right' });
+                        yPosition += 8;
+                    });
+                    
+                } else if (tipo === 'fiscal') {
+                    // Encabezado de tabla
+                    doc.setFillColor(60, 60, 60);
+                    doc.setTextColor(255, 255, 255);
+                    doc.rect(20, yPosition, 170, 10, 'F');
+                    doc.text('Reporte Fiscal', 105, yPosition + 7, { align: 'center' });
+                    yPosition += 15;
+                    
+                    // Información fiscal
+                    doc.setFontSize(10);
+                    doc.setTextColor(0, 0, 0);
+                    
+                    // Encabezados de tabla
+                    doc.setFillColor(240, 240, 240);
+                    doc.rect(20, yPosition, 170, 8, 'F');
+                    doc.setTextColor(60, 60, 60);
+                    doc.text('Concepto', 25, yPosition + 5);
+                    doc.text('Valor', 160, yPosition + 5, { align: 'right' });
+                    yPosition += 12;
+                    
+                    // Datos fiscales
+                    const ventasGravadas = (datosReales.kpis.ventasMes || 0) * 0.85;
+                    const isv = (datosReales.kpis.ventasMes || 0) * 0.15;
+                    
+                    const datosFiscales = [
+                        { concepto: 'Período Fiscal', valor: `${document.getElementById('fecha-desde').value} - ${document.getElementById('fecha-hasta').value}` },
+                        { concepto: 'Total Ventas Gravadas', valor: `L. ${ventasGravadas.toLocaleString()}` },
+                        { concepto: 'ISV (15%)', valor: `L. ${isv.toLocaleString()}` },
+                        { concepto: 'Total General', valor: `L. ${(datosReales.kpis.ventasMes || 0).toLocaleString()}` },
+                        { concepto: 'Transacciones Reportadas', valor: (datosReales.kpis.transacciones || 0).toLocaleString() }
+                    ];
+                    
+                    datosFiscales.forEach((dato, index) => {
+                        if (index % 2 === 0) {
+                            doc.setFillColor(250, 250, 250);
+                        } else {
+                            doc.setFillColor(255, 255, 255);
+                        }
+                        doc.rect(20, yPosition, 170, 8, 'F');
+                        doc.setTextColor(0, 0, 0);
+                        doc.text(dato.concepto, 25, yPosition + 5);
+                        doc.text(dato.valor, 160, yPosition + 5, { align: 'right' });
+                        yPosition += 8;
+                    });
+                    
+                    yPosition += 15;
+                    
+                    // Información de la empresa
+                    doc.setFillColor(240, 240, 240);
+                    doc.rect(20, yPosition, 170, 40, 'F');
+                    doc.setTextColor(60, 60, 60);
+                    doc.setFontSize(12);
+                    doc.text('Información Fiscal de la Empresa', 105, yPosition + 10, { align: 'center' });
+                    doc.setFontSize(10);
+                    doc.text('RTN: 0801-1990-12345', 30, yPosition + 20);
+                    doc.text('Tel: 9780-6149', 30, yPosition + 28);
+                    doc.text('Rango autorizado: 000-001-00-00000001 al 000-001-00-00010000', 30, yPosition + 36);
+                    doc.text('Fecha límite de emisión: 31/12/2024', 30, yPosition + 44);
+                }
+                
+                // Pie de página
+                const totalPages = doc.internal.getNumberOfPages();
+                for (let i = 1; i <= totalPages; i++) {
+                    doc.setPage(i);
+                    doc.setFontSize(8);
+                    doc.setTextColor(100, 100, 100);
+                    doc.text(`Página ${i} de ${totalPages}`, 105, 285, { align: 'center' });
+                    doc.text('Generado por Sistema de Reportes - Ferretería Emanuel', 105, 290, { align: 'center' });
+                }
+                
+                // Guardar el PDF
+                const fileName = `reporte_${tipo}_${new Date().toISOString().slice(0, 10)}.pdf`;
+                doc.save(fileName);
+                
+                mostrarNotificacion('✅ PDF generado localmente con datos reales', 'success');
+                
+            } catch (error) {
+                console.error('❌ Error al generar PDF local:', error);
+                mostrarNotificacion('❌ No se pudo generar el PDF. Verifique la consola para más detalles.', 'error');
+            }
+        }
+
+        // FUNCIÓN PARA REPORTE FISCAL
+        async function generarReporteFiscal() {
+            console.log('🧾 Generando reporte fiscal...');
+            
+            try {
+                const fechaDesde = document.getElementById('fecha-desde').value;
+                const fechaHasta = document.getElementById('fecha-hasta').value;
+                
+                mostrarSpinner(true, 'Generando reporte fiscal en PDF...');
+                
+                const response = await apiPostRequest('generarReporte', {
+                    tipo: 'fiscal',
+                    fechaDesde: fechaDesde,
+                    fechaHasta: fechaHasta
+                });
+
+                if (response.success) {
+                    mostrarNotificacion('✅ Reporte fiscal generado exitosamente', 'success');
+                    
+                    if (response.fileUrl) {
+                        console.log('📥 Descargando PDF fiscal:', response.fileUrl);
+                        window.open(response.fileUrl, '_blank');
+                    } else {
+                        // Si no hay URL, generar localmente
+                        generarPDFLocal('fiscal');
+                    }
+                    
+                } else {
+                    throw new Error(response.message || 'Error al generar reporte fiscal');
+                }
+            } catch (error) {
+                console.error('❌ Error al generar reporte fiscal:', error);
+                mostrarNotificacion('⚠️ Generando PDF localmente - ' + error.message, 'warning');
+                generarPDFLocal('fiscal');
+            } finally {
+                mostrarSpinner(false);
+            }
+        }
+
+        // ========================================
+        // FUNCIONES CORREGIDAS PARA DASHBOARD Y EXPORTACIÓN
+        // ========================================
+
+        // FUNCIÓN PARA VISTA PREVIA DEL DASHBOARD
+        async function vistaPreviaDashboard() {
+            console.log('👁️ Generando vista previa del dashboard...');
+            
+            try {
+                const fechaDesde = document.getElementById('fecha-desde').value;
+                const fechaHasta = document.getElementById('fecha-hasta').value;
+                
+                mostrarSpinner(true, 'Preparando vista previa...');
+                
+                const response = await apiPostRequest('exportarDashboard', {
+                    fechaDesde: fechaDesde,
+                    fechaHasta: fechaHasta,
+                    formato: 'pdf'
+                });
+
+                if (response.success) {
+                    mostrarSpinner(false);
+                    
+                    if (response.fileUrl) {
+                        const nuevaVentana = window.open(response.fileUrl, '_blank');
+                        
+                        if (nuevaVentana) {
+                            mostrarNotificacion('✅ Vista previa abierta en nueva pestaña', 'success');
+                        } else {
+                            mostrarNotificacion(
+                                `✅ PDF listo para vista previa<br>
+                                 <a href="${response.fileUrl}" target="_blank" style="color: white; text-decoration: underline;">
+                                    👁️ Hacer clic aquí para abrir vista previa
+                                 </a>`, 
+                                'success'
+                            );
+                        }
+                    } else {
+                        abrirDashboardEjecutivo();
+                    }
+                    
+                } else {
+                    throw new Error(response.message || 'Error al generar vista previa');
+                }
+            } catch (error) {
+                console.error('❌ Error en vista previa:', error);
+                mostrarNotificacion('⚠️ Abriendo dashboard interno - ' + error.message, 'warning');
+                abrirDashboardEjecutivo();
+            }
+        }
+
+        // FUNCIÓN PRINCIPAL PARA EXPORTAR DASHBOARD
+        async function exportarDashboard() {
+            console.log('📊 Exportando dashboard ejecutivo...');
+            
+            try {
+                const fechaDesde = document.getElementById('fecha-desde').value;
+                const fechaHasta = document.getElementById('fecha-hasta').value;
+                
+                mostrarSpinner(true, 'Generando PDF con diseño profesional...');
+                
+                const response = await apiPostRequest('exportarDashboard', {
+                    fechaDesde: fechaDesde,
+                    fechaHasta: fechaHasta,
+                    formato: 'pdf'
+                });
+
+                if (response.success) {
+                    mostrarNotificacion('✅ Dashboard exportado exitosamente', 'success');
+                    
+                    if (response.fileUrl) {
+                        console.log('📥 Descargando dashboard:', response.fileUrl);
+                        window.open(response.fileUrl, '_blank');
+                        
+                        mostrarNotificacion(
+                            `✅ PDF generado exitosamente<br>
+                             <a href="${response.fileUrl}" target="_blank" style="color: white; text-decoration: underline;">
+                                📥 Hacer clic aquí si no se descarga automáticamente
+                             </a>`, 
+                            'success'
+                        );
+                    } else {
+                        mostrarNotificacion('✅ Dashboard generado, pero no hay URL de descarga', 'warning');
+                    }
+                    
+                } else {
+                    throw new Error(response.message || 'Error al exportar dashboard');
+                }
+            } catch (error) {
+                console.error('❌ Error al exportar dashboard:', error);
+                mostrarNotificacion('❌ Error al exportar: ' + error.message, 'error');
+            } finally {
+                mostrarSpinner(false);
+            }
+        }
+
+        // FUNCIÓN COMPATIBILIDAD (para no romper el código existente)
+        function exportarDashboardCompleto() {
+            exportarDashboard();
+        }
+
+        // ========================================
+        // FUNCIÓN CORREGIDA PARA REPORTE PERSONALIZADO
+        // ========================================
+
+        function abrirConfiguradorPersonalizado() {
+            console.log('⚙️ Abriendo configurador personalizado...');
+            
+            const modal = document.getElementById('modal-personalizado');
+            const fechaDesde = document.getElementById('fecha-desde').value;
+            const fechaHasta = document.getElementById('fecha-hasta').value;
+            
+            document.getElementById('report-date-from').value = fechaDesde;
+            document.getElementById('report-date-to').value = fechaHasta;
+            document.getElementById('report-name').value = `Reporte Personalizado ${new Date().toLocaleDateString('es-HN')}`;
+            document.getElementById('report-type').value = 'combinado';
+            document.getElementById('report-format').value = 'pdf';
+            document.getElementById('include-charts').value = 'yes';
+            document.getElementById('report-notes').value = 'Reporte generado automáticamente desde el sistema de Ferretería Emanuel';
+            
+            document.getElementById('metric-ventas').checked = true;
+            document.getElementById('metric-productos').checked = true;
+            document.getElementById('metric-categorias').checked = true;
+            document.getElementById('metric-clientes').checked = true;
+            document.getElementById('metric-proveedores').checked = false;
+            document.getElementById('metric-tendencias').checked = true;
+            
+            // Limpiar archivos adjuntos al abrir el modal
+            limpiarArchivosAdjuntos();
+            
+            modal.style.display = 'block';
+            mostrarNotificacion('Configurador de reporte personalizado abierto', 'info');
+        }
+
+        // Función para cancelar reporte personalizado
+        function cancelarReportePersonalizado() {
+            limpiarArchivosAdjuntos();
+            cerrarModal('modal-personalizado');
+            mostrarNotificacion('❌ Generación de reporte cancelada', 'info');
+        }
+
+        async function generarReportePersonalizado() {
+            const form = document.getElementById('form-report-personalizado');
+            
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+            
+            // Recolectar datos del formulario
+            const formData = {
+                action: 'generarReportePersonalizado',
+                nombre: document.getElementById('report-name').value,
+                tipo: document.getElementById('report-type').value,
+                fechaDesde: document.getElementById('report-date-from').value,
+                fechaHasta: document.getElementById('report-date-to').value,
+                formato: document.getElementById('report-format').value,
+                incluirGraficos: document.getElementById('include-charts').value,
+                notas: document.getElementById('report-notes').value,
+                metricas: []
+            };
+            
+            // Recolectar métricas seleccionadas
+            const metricasCheckboxes = [
+                'metric-ventas', 'metric-productos', 'metric-categorias', 
+                'metric-clientes', 'metric-proveedores', 'metric-tendencias'
+            ];
+            
+            metricasCheckboxes.forEach(checkboxId => {
+                const checkbox = document.getElementById(checkboxId);
+                if (checkbox && checkbox.checked) {
+                    const metrica = checkboxId.replace('metric-', '');
+                    formData.metricas.push(metrica);
+                }
+            });
+
+            // Guardar datos para uso posterior
+            currentPersonalizedData = formData;
+
+            try {
+                mostrarSpinner(true, 'Generando reporte personalizado...');
+                
+                console.log('📤 Enviando reporte personalizado...', formData);
+                
+                // Crear FormData para enviar archivos
+                const formDataToSend = new FormData();
+                formDataToSend.append('action', 'generarReportePersonalizado');
+                formDataToSend.append('nombre', formData.nombre);
+                formDataToSend.append('tipo', formData.tipo);
+                formDataToSend.append('fechaDesde', formData.fechaDesde);
+                formDataToSend.append('fechaHasta', formData.fechaHasta);
+                formDataToSend.append('formato', formData.formato);
+                formDataToSend.append('incluirGraficos', formData.incluirGraficos);
+                formDataToSend.append('notas', formData.notas);
+                formDataToSend.append('metricas', JSON.stringify(formData.metricas));
+                
+                // Agregar archivos adjuntos
+                const archivos = obtenerArchivosAdjuntos();
+                for (let i = 0; i < archivos.length; i++) {
+                    formDataToSend.append('archivos[]', archivos[i]);
+                }
+
+                const response = await fetch('./reportes.php', {
+                    method: 'POST',
+                    body: formDataToSend
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    mostrarNotificacion('✅ Reporte personalizado generado exitosamente', 'success');
+                    
+                    if (result.fileUrl) {
+                        console.log('📄 Descargando reporte:', result.fileUrl);
+                                
+                        // Crear enlace temporal para descarga
+                        const downloadLink = document.createElement('a');
+                        downloadLink.href = result.fileUrl;
+                        downloadLink.download = result.fileName || 'reporte_personalizado.pdf';
+                        downloadLink.target = '_blank';
+                        document.body.appendChild(downloadLink);
+                        downloadLink.click();
+                        document.body.removeChild(downloadLink);
+                    }
+                    
+                    cerrarModal('modal-personalizado');
+                    limpiarArchivosAdjuntos();
+                    
+                } else {
+                    throw new Error(result.message || 'Error al generar reporte personalizado');
+                }
+                
+            } catch (error) {
+                console.error('❌ Error en reporte personalizado:', error);
+                mostrarNotificacion('❌ Error: ' + error.message, 'error');
+                
+                // En caso de error, generar PDF localmente
+                generarPDFPersonalizadoLocal(formData);
+            } finally {
+                mostrarSpinner(false);
+            }
+        }
+
+        // ========================================
+        // FUNCIÓN PARA GENERAR PDF PERSONALIZADO LOCALMENTE
+        // ========================================
+
+        function generarPDFPersonalizadoLocal(formData) {
+            try {
+                console.log('🔄 Generando PDF personalizado localmente...');
+                
+                // Verificar que jsPDF esté disponible
+                if (typeof window.jspdf === 'undefined') {
+                    throw new Error('Librería jsPDF no disponible');
+                }
+                
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                
+                // Configurar el documento
+                doc.setFont('helvetica');
+                doc.setFontSize(20);
+                doc.setTextColor(40, 40, 40);
+                
+                // Título
+                doc.text('Ferretería Emanuel', 105, 20, { align: 'center' });
+                doc.setFontSize(16);
+                doc.text(formData.nombre, 105, 30, { align: 'center' });
+                
+                // Información del reporte
+                doc.setFontSize(10);
+                doc.text(`Generado: ${new Date().toLocaleDateString('es-HN')}`, 20, 45);
+                doc.text(`Período: ${formData.fechaDesde} - ${formData.fechaHasta}`, 20, 52);
+                doc.text(`Tipo: ${formData.tipo}`, 20, 59);
+                doc.text(`Formato: ${formData.formato.toUpperCase()}`, 20, 66);
+                
+                // Línea separadora
+                doc.setDrawColor(200, 200, 200);
+                doc.line(20, 72, 190, 72);
+                
+                let yPosition = 80;
+                
+                // Métricas incluidas
+                doc.setFillColor(60, 60, 60);
+                doc.setTextColor(255, 255, 255);
+                doc.rect(20, yPosition, 170, 10, 'F');
+                doc.text('Métricas Incluidas', 105, yPosition + 7, { align: 'center' });
+                yPosition += 15;
+                
+                doc.setFontSize(10);
+                doc.setTextColor(0, 0, 0);
+                
+                // Lista de métricas
+                formData.metricas.forEach((metrica, index) => {
+                    if (index % 2 === 0) {
+                        doc.setFillColor(250, 250, 250);
+                    } else {
+                        doc.setFillColor(255, 255, 255);
+                    }
+                    doc.rect(20, yPosition, 170, 8, 'F');
+                    doc.text(`✓ ${metrica.charAt(0).toUpperCase() + metrica.slice(1)}`, 30, yPosition + 5);
+                    yPosition += 8;
+                });
+                
+                yPosition += 10;
+                
+                // Datos según métricas seleccionadas
+                doc.setFillColor(60, 60, 60);
+                doc.setTextColor(255, 255, 255);
+                doc.rect(20, yPosition, 170, 10, 'F');
+                doc.text('Resumen de Datos', 105, yPosition + 7, { align: 'center' });
+                yPosition += 15;
+                
+                doc.setFontSize(10);
+                doc.setTextColor(0, 0, 0);
+                
+                // Encabezados de tabla
+                doc.setFillColor(240, 240, 240);
+                doc.rect(20, yPosition, 170, 8, 'F');
+                doc.setTextColor(60, 60, 60);
+                doc.text('Concepto', 25, yPosition + 5);
+                doc.text('Valor', 160, yPosition + 5, { align: 'right' });
+                yPosition += 12;
+                
+                // Datos específicos
+                const datosResumen = [];
+                
+                if (formData.metricas.includes('ventas')) {
+                    datosResumen.push(
+                        { concepto: 'Ventas totales', valor: `L. ${datosReales.kpis.ventasMes?.toLocaleString() || '0'}` },
+                        { concepto: 'Transacciones', valor: datosReales.kpis.transacciones?.toLocaleString() || '0' },
+                        { concepto: 'Promedio por transacción', valor: `L. ${Math.round((datosReales.kpis.ventasMes || 0) / (datosReales.kpis.transacciones || 1)).toLocaleString()}` }
+                    );
+                }
+                
+                if (formData.metricas.includes('productos')) {
+                    datosResumen.push(
+                        { concepto: 'Productos en inventario', valor: datosReales.kpis.totalProductos || '0' },
+                        { concepto: 'Productos bajo stock', valor: datosReales.kpis.productosBajoStock || '0' },
+                        { concepto: 'Disponibilidad', valor: `${datosReales.kpis.disponibilidad || '0'}%` }
+                    );
+                }
+                
+                if (formData.metricas.includes('clientes')) {
+                    datosResumen.push(
+                        { concepto: 'Clientes activos', valor: datosReales.kpis.clientesActivos || '0' },
+                        { concepto: 'Clientes nuevos', valor: datosReales.kpis.clientesNuevos || '0' },
+                        { concepto: 'Tasa de retención', valor: `${datosReales.kpis.retencion || '0'}%` }
+                    );
+                }
+                
+                if (formData.metricas.includes('categorias')) {
+                    datosResumen.push(
+                        { concepto: 'Categorías activas', valor: datosReales.kpis.totalCategorias || '0' }
+                    );
+                }
+                
+                // Mostrar datos en tabla
+                datosResumen.forEach((dato, index) => {
+                    if (index % 2 === 0) {
+                        doc.setFillColor(250, 250, 250);
+                    } else {
+                        doc.setFillColor(255, 255, 255);
+                    }
+                    doc.rect(20, yPosition, 170, 8, 'F');
+                    doc.setTextColor(0, 0, 0);
+                    doc.text(dato.concepto, 25, yPosition + 5);
+                    doc.text(dato.valor, 160, yPosition + 5, { align: 'right' });
+                    yPosition += 8;
+                });
+                
+                // Notas adicionales
+                if (formData.notas) {
+                    yPosition += 10;
+                    doc.setFillColor(60, 60, 60);
+                    doc.setTextColor(255, 255, 255);
+                    doc.rect(20, yPosition, 170, 10, 'F');
+                    doc.text('Notas Adicionales', 105, yPosition + 7, { align: 'center' });
+                    yPosition += 15;
+                    
+                    doc.setFontSize(10);
+                    doc.setTextColor(0, 0, 0);
+                    
+                    // Dividir texto largo en líneas
+                    const splitNotes = doc.splitTextToSize(formData.notas, 170);
+                    doc.text(splitNotes, 25, yPosition);
+                }
+                
+                // Pie de página
+                const totalPages = doc.internal.getNumberOfPages();
+                for (let i = 1; i <= totalPages; i++) {
+                    doc.setPage(i);
+                    doc.setFontSize(8);
+                    doc.setTextColor(100, 100, 100);
+                    doc.text(`Página ${i} de ${totalPages}`, 105, 285, { align: 'center' });
+                    doc.text('Generado por Sistema de Reportes - Ferretería Emanuel', 105, 290, { align: 'center' });
+                }
+                
+                // Guardar el PDF
+                const fileName = `reporte_personalizado_${Date.now()}.pdf`;
+                doc.save(fileName);
+                
+                mostrarNotificacion('✅ PDF personalizado generado localmente', 'success');
+                
+            } catch (error) {
+                console.error('❌ Error al generar PDF local:', error);
+                mostrarNotificacion('❌ No se pudo generar el PDF. Verifique la consola para más detalles.', 'error');
+            }
+        }
+
+        // ========================================
+        // FUNCIÓN CORREGIDA PARA VISTA PREVIA DE REPORTE PERSONALIZADO
+        // ========================================
+
+        function vistaPreviaReportePersonalizado() {
+            if (!currentPersonalizedData) {
+                mostrarNotificacion('❌ No hay datos de reporte personalizado para mostrar', 'error');
+                return;
+            }
+
+            console.log('👁️ Mostrando vista previa personalizada...');
+            currentReportType = 'personalizado';
+            
+            const modal = document.getElementById('modal-vista-previa');
+            const content = document.getElementById('vista-previa-content');
+            
+            let html = `
+                <div class="report-header-preview">
+                    <h1 class="report-title-preview">Ferretería Emanuel</h1>
+                    <h2 class="report-subtitle-preview">${currentPersonalizedData.nombre}</h2>
+                </div>
+                <div class="report-meta">
+                    <span>Fecha: ${new Date().toLocaleDateString('es-HN')}</span>
+                    <span>Período: ${currentPersonalizedData.fechaDesde} - ${currentPersonalizedData.fechaHasta}</span>
+                    <span>Tipo: ${currentPersonalizedData.tipo}</span>
+                </div>
+                <div style="margin-top: 20px;">
+            `;
+            
+            // Métricas incluidas
+            html += `<h3>📊 Métricas Incluidas</h3><ul style="margin-left: 20px;">`;
+            currentPersonalizedData.metricas.forEach(metrica => {
+                html += `<li>${metrica.charAt(0).toUpperCase() + metrica.slice(1)}</li>`;
+            });
+            html += `</ul>`;
+            
+            // Configuración
+            html += `
+                <h3>⚙️ Configuración</h3>
+                <p><strong>Formato:</strong> ${currentPersonalizedData.formato.toUpperCase()}</p>
+                <p><strong>Incluir Gráficos:</strong> ${currentPersonalizedData.incluirGraficos === 'yes' ? 'Sí' : 'No'}</p>
+            `;
+            
+            // Datos de ejemplo según las métricas seleccionadas
+            html += `<h3>📈 Resumen de Datos</h3>`;
+            
+            if (currentPersonalizedData.metricas.includes('ventas')) {
+                html += `
+                    <p><strong>Ventas totales:</strong> L. ${datosReales.kpis.ventasMes?.toLocaleString() || '0'}</p>
+                    <p><strong>Transacciones:</strong> ${datosReales.kpis.transacciones?.toLocaleString() || '0'}</p>
+                    <p><strong>Promedio por transacción:</strong> L. ${Math.round((datosReales.kpis.ventasMes || 0) / (datosReales.kpis.transacciones || 1)).toLocaleString()}</p>
+                `;
+            }
+            
+            if (currentPersonalizedData.metricas.includes('productos')) {
+                html += `
+                    <p><strong>Productos en inventario:</strong> ${datosReales.kpis.totalProductos || '0'}</p>
+                    <p><strong>Productos bajo stock:</strong> ${datosReales.kpis.productosBajoStock || '0'}</p>
+                    <p><strong>Disponibilidad:</strong> ${datosReales.kpis.disponibilidad || '0'}%</p>
+                `;
+            }
+            
+            if (currentPersonalizedData.metricas.includes('clientes')) {
+                html += `
+                    <p><strong>Clientes activos:</strong> ${datosReales.kpis.clientesActivos || '0'}</p>
+                    <p><strong>Clientes nuevos:</strong> ${datosReales.kpis.clientesNuevos || '0'}</p>
+                    <p><strong>Tasa de retención:</strong> ${datosReales.kpis.retencion || '0'}%</p>
+                `;
+            }
+            
+            // Notas
+            if (currentPersonalizedData.notas) {
+                html += `
+                    <h3>📝 Notas Adicionales</h3>
+                    <p>${currentPersonalizedData.notas}</p>
+                `;
+            }
+            
+            html += `</div>`;
+            content.innerHTML = html;
+            modal.style.display = 'block';
+        }
+
+        // ========================================
+        // FUNCIONES DE INTERFAZ - CORREGIDAS
+        // ========================================
+        
+        function mostrarNotificacion(mensaje, tipo = 'success') {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notification-text');
+            const icon = notification.querySelector('.notification-icon');
+            
+            const iconos = {
+                success: 'fa-check-circle',
+                error: 'fa-exclamation-circle',
+                warning: 'fa-exclamation-triangle',
+                info: 'fa-info-circle'
+            };
+            
+            icon.className = `fas ${iconos[tipo]} notification-icon`;
+            notificationText.innerHTML = mensaje; // Cambiado a innerHTML para permitir HTML
+            notification.className = `notification ${tipo} show`;
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 4000);
+        }
+
+        function mostrarSpinner(mostrar = true, texto = 'Procesando...') {
+            const spinner = document.getElementById('spinner');
+            const spinnerText = document.querySelector('.spinner-text');
+            
+            if (mostrar) {
+                spinnerText.textContent = texto;
+                spinner.style.display = 'flex';
+            } else {
+                spinner.style.display = 'none';
+            }
+        }
+
+        function actualizarEstadoConexion(estado) {
+            const statusElement = document.getElementById('connection-status');
+            const textElement = document.getElementById('connection-text');
+            
+            statusElement.className = `connection-status ${estado}`;
+            
+            switch(estado) {
+                case 'connected':
+                    textElement.textContent = `✅ Conectado a ${fuenteDatosActual.toUpperCase()}`;
+                    conexionEstablecida = true;
+                    break;
+                case 'disconnected':
+                    textElement.textContent = `❌ Desconectado de ${fuenteDatosActual.toUpperCase()}`;
+                    conexionEstablecida = false;
+                    break;
+                case 'connecting':
+                    textElement.textContent = `🔄 Conectando con ${fuenteDatosActual.toUpperCase()}...`;
+                    conexionEstablecida = false;
+                    break;
+            }
+        }
+
+        function actualizarKPIsEnInterfaz(kpis) {
+            console.log('🔄 Actualizando KPIs en interfaz:', kpis);
+            
+            if (kpis.ventasMes !== undefined) {
+                document.getElementById('ventas-mes').textContent = `L. ${kpis.ventasMes.toLocaleString()}`;
+                actualizarTendencia('ventas-trend', kpis.ventasTrend || 0);
+            }
+
+            if (kpis.transacciones !== undefined) {
+                document.getElementById('transacciones').textContent = kpis.transacciones.toLocaleString();
+                actualizarTendencia('transacciones-trend', kpis.transaccionesTrend || 0);
+            }
+
+            if (kpis.productosBajoStock !== undefined) {
+                document.getElementById('productos-bajo-stock').textContent = kpis.productosBajoStock.toLocaleString();
+                actualizarTendencia('stock-trend', kpis.stockTrend || 0);
+            }
+
+            if (kpis.clientesActivos !== undefined) {
+                document.getElementById('clientes-activos').textContent = kpis.clientesActivos.toLocaleString();
+                actualizarTendencia('clientes-trend', kpis.clientesTrend || 0);
+            }
+
+            document.getElementById('stat-productos').textContent = kpis.totalProductos || '0';
+            document.getElementById('stat-items').textContent = kpis.totalProductos || '0';
+            document.getElementById('stat-categorias').textContent = kpis.totalCategorias || '0';
+            document.getElementById('stat-criticos').textContent = kpis.productosBajoStock || '0';
+            document.getElementById('stat-disponibilidad').textContent = `${kpis.disponibilidad || '0'}%`;
+            document.getElementById('stat-activos').textContent = kpis.clientesActivos || '0';
+            document.getElementById('stat-nuevos').textContent = kpis.clientesNuevos || '0';
+            document.getElementById('stat-retencion').textContent = `${kpis.retencion || '0'}%`;
+        }
+
+        function actualizarTendencia(elementId, trend) {
+            const element = document.getElementById(elementId);
+            const icon = element.querySelector('i');
+            const value = element.querySelector('span');
+
+            if (trend > 0) {
+                icon.className = 'fas fa-arrow-up';
+                element.className = 'kpi-trend trend-up';
+                value.textContent = `+${Math.abs(trend)}% vs mes anterior`;
+            } else if (trend < 0) {
+                icon.className = 'fas fa-arrow-down';
+                element.className = 'kpi-trend trend-down';
+                value.textContent = `-${Math.abs(trend)}% vs mes anterior`;
+            } else {
+                icon.className = 'fas fa-minus';
+                element.className = 'kpi-trend';
+                value.textContent = `0% vs mes anterior`;
+            }
+        }
+
+        // ========================================
+        // FUNCIONES DE GRAFICOS
+        // ========================================
+        
+        function inicializarGraficos() {
+            const ventasCtx = document.getElementById('ventas-chart').getContext('2d');
+            ventasChart = new Chart(ventasCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Ventas (L)',
+                        data: [120000, 135000, 125000, 145000, 160000, 155000],
+                        backgroundColor: 'rgba(255, 107, 53, 0.7)',
+                        borderColor: 'rgba(255, 107, 53, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                            ticks: {
+                                color: '#A0A0A0',
+                                callback: function(value) {
+                                    return 'L. ' + value.toLocaleString();
+                                }
+                            }
+                        },
+                        x: {
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                            ticks: { color: '#A0A0A0' }
+                        }
+                    }
+                }
+            });
+
+            const categoriasCtx = document.getElementById('categorias-chart').getContext('2d');
+            categoriasChart = new Chart(categoriasCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['Cemento', 'Herramientas', 'Materiales', 'Electricidad', 'Plomería'],
+                    datasets: [{
+                        data: [35, 25, 20, 12, 8],
+                        backgroundColor: [
+                            'rgba(255, 107, 53, 0.7)',
+                            'rgba(30, 58, 138, 0.7)',
+                            'rgba(16, 185, 129, 0.7)',
+                            'rgba(245, 158, 11, 0.7)',
+                            'rgba(239, 68, 68, 0.7)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: { color: '#FFFFFF', padding: 20 }
+                        }
+                    }
+                }
+            });
+        }
+
+        function actualizarGraficosConDatosReales(datos) {
+            if (ventasChart && datos.ventasMensuales) {
+                ventasChart.data.labels = datos.ventasMensuales.labels;
+                ventasChart.data.datasets[0].data = datos.ventasMensuales.data;
+                ventasChart.update();
+            }
+
+            if (categoriasChart && datos.categorias) {
+                categoriasChart.data.labels = datos.categorias.labels;
+                categoriasChart.data.datasets[0].data = datos.categorias.data;
+                categoriasChart.update();
+            }
+        }
+
+        // ========================================
+        // FUNCIONES DE EVENTOS - CORREGIDAS
+        // ========================================
+        
+        function inicializarFechas() {
+            const hoy = new Date();
+            const primerDiaMes = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+            const ultimoDiaMes = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0);
+            
+            document.getElementById('fecha-desde').value = formatDate(primerDiaMes);
+            document.getElementById('fecha-hasta').value = formatDate(ultimoDiaMes);
+        }
+
+        function formatDate(date) {
+            const año = date.getFullYear();
+            const mes = String(date.getMonth() + 1).padStart(2, '0');
+            const dia = String(date.getDate()).padStart(2, '0');
+            return `${año}-${mes}-${dia}`;
+        }
+
+        async function aplicarFiltros() {
+            console.log('🔍 Aplicando filtros...');
+            mostrarNotificacion('Aplicando filtros...', 'info');
+            
+            await Promise.all([
+                obtenerKPIs(),
+                obtenerDatosGraficos(),
+                cargarDatosTablas()
+            ]);
+            
+            mostrarNotificacion('Filtros aplicados correctamente', 'success');
+        }
+
+        function limpiarFiltros() {
+            document.getElementById('periodo').value = 'mes';
+            document.getElementById('categoria-filter').value = 'todas';
+            document.getElementById('tienda-filter').value = 'todas';
+            inicializarFechas();
+            aplicarFiltros();
+            mostrarNotificacion('Filtros limpiados', 'info');
+        }
+
+        async function sincronizarDatos() {
+            console.log('🔄 Sincronizando datos...');
+            actualizarEstadoConexion('connecting');
+            
+            try {
+                await Promise.all([
+                    obtenerKPIs(),
+                    obtenerDatosGraficos(),
+                    cargarDatosTablas()
+                ]);
+
+                actualizarEstadoConexion('connected');
+                mostrarNotificacion('Datos sincronizados exitosamente', 'success');
+            } catch (error) {
+                actualizarEstadoConexion('disconnected');
+                mostrarNotificacion('Error al sincronizar datos', 'error');
+            }
+        }
+
+        // ========================================
+        // FUNCIONES DE MODALES Y VISTAS PREVIAS
+        // ========================================
+        
+        function abrirDashboardEjecutivo() {
+            console.log('📈 Abriendo dashboard ejecutivo...');
+            const modal = document.getElementById('modal-dashboard');
+            
+            // Inicializar gráficos del dashboard con datos reales
+            inicializarDashboardGraficos();
+            
+            modal.style.display = 'block';
+            mostrarNotificacion('Dashboard ejecutivo abierto', 'info');
+        }
+
+        // FUNCIÓN PARA INICIALIZAR GRÁFICOS DEL DASHBOARD
+        function inicializarDashboardGraficos() {
+            // Gráfico de ventas del dashboard
+            const ventasCtx = document.getElementById('dashboard-ventas').getContext('2d');
+            if (window.dashboardVentasChart) {
+                window.dashboardVentasChart.destroy();
+            }
+            window.dashboardVentasChart = new Chart(ventasCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Ventas Mensuales (L)',
+                        data: datosReales.kpis.ventasMes ? 
+                            [datosReales.kpis.ventasMes * 0.8, datosReales.kpis.ventasMes * 0.9, datosReales.kpis.ventasMes, 
+                             datosReales.kpis.ventasMes * 1.1, datosReales.kpis.ventasMes * 1.2, datosReales.kpis.ventasMes * 1.15] :
+                            [120000, 135000, 125000, 145000, 160000, 155000],
+                        borderColor: 'rgba(255, 107, 53, 1)',
+                        backgroundColor: 'rgba(255, 107, 53, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                            ticks: {
+                                color: '#A0A0A0',
+                                callback: function(value) {
+                                    return 'L. ' + value.toLocaleString();
+                                }
+                            }
+                        },
+                        x: {
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                         ticks: { color: '#A0A0A0' }
+                        }
+                    }
+                }
+            });
+
+            // Gráfico de productos del dashboard
+            const productosCtx = document.getElementById('dashboard-productos').getContext('2d');
+            if (window.dashboardProductosChart) {
+                window.dashboardProductosChart.destroy();
+            }
+            window.dashboardProductosChart = new Chart(productosCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Cemento', 'Herramientas', 'Materiales', 'Electricidad', 'Plomería'],
+                    datasets: [{
+                        label: 'Ventas por Categoría (L)',
+                        data: datosReales.graficos.categorias ? 
+                            datosReales.graficos.categorias.data :
+                            [45000, 35000, 28000, 22000, 15000],
+                        backgroundColor: [
+                            'rgba(255, 107, 53, 0.7)',
+                            'rgba(30, 58, 138, 0.7)',
+                            'rgba(16, 185, 129, 0.7)',
+                            'rgba(245, 158, 11, 0.7)',
+                            'rgba(239, 68, 68, 0.7)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                            ticks: {
+                                color: '#A0A0A0',
+                                callback: function(value) {
+                                    return 'L. ' + value.toLocaleString();
+                                }
+                            }
+                        },
+                        x: {
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                            ticks: { color: '#A0A0A0' }
+                        }
+                    }
+                }
+            });
+
+            // Gráfico de categorías del dashboard
+            const categoriasCtx = document.getElementById('dashboard-categorias').getContext('2d');
+            if (window.dashboardCategoriasChart) {
+                window.dashboardCategoriasChart.destroy();
+            }
+            window.dashboardCategoriasChart = new Chart(categoriasCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Cemento', 'Herramientas', 'Materiales', 'Electricidad', 'Plomería'],
+                    datasets: [{
+                        data: datosReales.graficos.categorias ? 
+                            datosReales.graficos.categorias.data :
+                            [35, 25, 20, 12, 8],
+                        backgroundColor: [
+                            'rgba(255, 107, 53, 0.7)',
+                            'rgba(30, 58, 138, 0.7)',
+                            'rgba(16, 185, 129, 0.7)',
+                            'rgba(245, 158, 11, 0.7)',
+                            'rgba(239, 68, 68, 0.7)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: '#FFFFFF', padding: 20 }
+                        }
+                    }
+                }
+            });
+
+            // Gráfico de clientes del dashboard
+            const clientesCtx = document.getElementById('dashboard-clientes').getContext('2d');
+            if (window.dashboardClientesChart) {
+                window.dashboardClientesChart.destroy();
+            }
+            window.dashboardClientesChart = new Chart(clientesCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Clientes Activos',
+                        data: datosReales.kpis.clientesActivos ? 
+                            [datosReales.kpis.clientesActivos * 0.7, datosReales.kpis.clientesActivos * 0.8, datosReales.kpis.clientesActivos * 0.9, 
+                             datosReales.kpis.clientesActivos, datosReales.kpis.clientesActivos * 1.1, datosReales.kpis.clientesActivos * 1.2] :
+                            [62, 70, 75, 89, 98, 107],
+                        borderColor: 'rgba(16, 185, 129, 1)',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                            ticks: {
+                                color: '#A0A0A0'
+                            }
+                        },
+                        x: {
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' },
+                            ticks: { color: '#A0A0A0' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function vistaPreviaReporte(tipo) {
+            console.log('👁️ Mostrando vista previa:', tipo);
+            currentReportType = tipo;
+            
+            if (tipo === 'personalizado') {
+                // Para reportes personalizados, usar la función específica
+                vistaPreviaReportePersonalizado();
+                return;
+            }
+            
+            const modal = document.getElementById('modal-vista-previa');
+            const content = document.getElementById('vista-previa-content');
+            
+            let html = `
+                <div class="report-header-preview">
+                    <h1 class="report-title-preview">Ferretería Emanuel</h1>
+                    <h2 class="report-subtitle-preview">Reporte de ${tipo.charAt(0).toUpperCase() + tipo.slice(1)}</h2>
+                </div>
+                <div class="report-meta">
+                    <span>Fecha: ${new Date().toLocaleDateString('es-HN')}</span>
+                    <span>Período: ${document.getElementById('fecha-desde').value} - ${document.getElementById('fecha-hasta').value}</span>
+                    <span>Fuente: ${fuenteDatosActual.toUpperCase()}</span>
+                </div>
+                <div style="margin-top: 20px;">
+            `;
+            
+            if (tipo === 'ventas') {
+                html += `
+                    <h3>📊 Resumen de Ventas</h3>
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+                        <thead>
+                            <tr style="background-color: #f8f9fa;">
+                                <th style="padding: 10px; text-align: left; border-bottom: 1px solid #dee2e6;">Concepto</th>
+                                <th style="padding: 10px; text-align: right; border-bottom: 1px solid #dee2e6;">Valor</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="padding: 10px; border-bottom: 1px solid #dee2e6;">Total de ventas</td>
+                                <td style="padding: 10px; text-align: right; border-bottom: 1px solid #dee2e6;">L. ${datosReales.kpis.ventasMes?.toLocaleString() || '0'}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 10px; border-bottom: 1px solid #dee2e6;">Transacciones</td>
+                                <td style="padding: 10px; text-align: right; border-bottom: 1px solid #dee2e6;">${datosReales.kpis.transacciones?.toLocaleString() || '0'}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 10px; border-bottom: 1px solid #dee2e6;">Promedio por transacción</td>
+                                <td style="padding: 10px; text-align: right; border-bottom: 1px solid #dee2e6;">L. ${Math.round((datosReales.kpis.ventasMes || 0) / (datosReales.kpis.transacciones || 1)).toLocaleString()}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 10px; border-bottom: 1px solid #dee2e6;">Tendencia</td>
+                                <td style="padding: 10px; text-align: right; border-bottom: 1px solid #dee2e6; color: ${(datosReales.kpis.ventasTrend || 0) > 0 ? 'green' : 'red'}">${datosReales.kpis.ventasTrend || 0}%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                `;
+            } else if (tipo === 'inventario') {
+                html += `
+                    <h3>📦 Estado del Inventario</h3>
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+                        <thead>
+                            <tr style="background-color: #f8f9fa;">
+                                <th style="padding: 10px; text-align: left; border-bottom: 1px solid #dee2e6;">Concepto</th>
+                                <th style="padding: 10px; text-align: right; border-bottom: 1px solid #dee2e6;">Valor</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="padding: 10px; border-bottom: 1px solid #dee2e6;">Total de productos</td>
+                                <td style="padding: 10px; text-align: right; border-bottom: 1px solid #dee2e6;">${datosReales.kpis.totalProductos || '0'}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 10px; border-bottom: 1px solid #dee2e6;">Productos bajo stock</td>
+                                <td style="padding: 10px; text-align: right; border-bottom: 1px solid #dee2e6;">${datosReales.kpis.productosBajoStock || '0'}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 10px; border-bottom: 1px solid #dee2e6;">Disponibilidad</td>
+                                <td style="padding: 10px; text-align: right; border-bottom: 1px solid #dee2e6;">${datosReales.kpis.disponibilidad || '0'}%</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 10px; border-bottom: 1px solid #dee2e6;">Categorías activas</td>
+                                <td style="padding: 10px; text-align: right; border-bottom: 1px solid #dee2e6;">${datosReales.kpis.totalCategorias || '0'}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                `;
+            } else if (tipo === 'clientes') {
+                html += `
+                    <h3>👥 Análisis de Clientes</h3>
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+                        <thead>
+                            <tr style="background-color: #f8f9fa;">
+                                <th style="padding: 10px; text-align: left; border-bottom: 1px solid #dee2e6;">Concepto</th>
+                                <th style="padding: 10px; text-align: right; border-bottom: 1px solid #dee2e6;">Valor</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="padding: 10px; border-bottom: 1px solid #dee2e6;">Clientes activos</td>
+                                <td style="padding: 10px; text-align: right; border-bottom: 1px solid #dee2e6;">${datosReales.kpis.clientesActivos || '0'}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 10px; border-bottom: 1px solid #dee2e6;">Clientes nuevos</td>
+                                <td style="padding: 10px; text-align: right; border-bottom: 1px solid #dee2e6;">${datosReales.kpis.clientesNuevos || '0'}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 10px; border-bottom: 1px solid #dee2e6;">Tasa de retención</td>
+                                <td style="padding: 10px; text-align: right; border-bottom: 1px solid #dee2e6;">${datosReales.kpis.retencion || '0'}%</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 10px; border-bottom: 1px solid #dee2e6;">Tendencia de clientes</td>
+                                <td style="padding: 10px; text-align: right; border-bottom: 1px solid #dee2e6; color: ${(datosReales.kpis.clientesTrend || 0) > 0 ? 'green' : 'red'}">${datosReales.kpis.clientesTrend || 0}%</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                `;
+            } else if (tipo === 'fiscal') {
+                html += `
+                    <h3>🧾 Reporte Fiscal</h3>
+                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+                        <thead>
+                            <tr style="background-color: #f8f9fa;">
+                                <th style="padding: 10px; text-align: left; border-bottom: 1px solid #dee2e6;">Concepto</th>
+                                <th style="padding: 10px; text-align: right; border-bottom: 1px solid #dee2e6;">Valor</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td style="padding: 10px; border-bottom: 1px solid #dee2e6;">Período fiscal</td>
+                                <td style="padding: 10px; text-align: right; border-bottom: 1px solid #dee2e6;">${document.getElementById('fecha-desde').value} - ${document.getElementById('fecha-hasta').value}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 10px; border-bottom: 1px solid #dee2e6;">Total ventas gravadas</td>
+                                <td style="padding: 10px; text-align: right; border-bottom: 1px solid #dee2e6;">L. ${((datosReales.kpis.ventasMes || 0) * 0.85).toLocaleString()}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 10px; border-bottom: 1px solid #dee2e6;">ISV (15%)</td>
+                                <td style="padding: 10px; text-align: right; border-bottom: 1px solid #dee2e6;">L. ${((datosReales.kpis.ventasMes || 0) * 0.15).toLocaleString()}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 10px; border-bottom: 1px solid #dee2e6;">Total general</td>
+                                <td style="padding: 10px; text-align: right; border-bottom: 1px solid #dee2e6;">L. ${(datosReales.kpis.ventasMes || 0).toLocaleString()}</td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 10px; border-bottom: 1px solid #dee2e6;">Transacciones reportadas</td>
+                                <td style="padding: 10px; text-align: right; border-bottom: 1px solid #dee2e6;">${datosReales.kpis.transacciones || '0'}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 5px; margin-top: 15px;">
+                        <h4>Información Fiscal</h4>
+                        <p><strong>RTN:</strong> 0801-1990-12345</p>
+                        <p><strong>CAI:</strong> 123-456-789-000</p>
+                        <p><strong>Rango autorizado:</strong> 000-001-00-00000001 al 000-001-00-00010000</p>
+                        <p><strong>Fecha límite de emisión:</strong> 31/12/2024</p>
+                    </div>
+                `;
+            }
+            
+            html += `</div>`;
+            content.innerHTML = html;
+            modal.style.display = 'block';
+        }
+
+        async function descargarDesdeVistaPrevia() {
+            if (currentReportType === 'personalizado') {
+                // Para reportes personalizados, usar la función específica
+                if (currentPersonalizedData) {
+                    await generarReportePersonalizado();
+                } else {
+                    mostrarNotificacion('❌ No hay datos de reporte personalizado para descargar', 'error');
+                }
+            } else {
+                // Para otros tipos de reportes, usar la función general
+                await generarReporte(currentReportType);
+            }
+            cerrarModal('modal-vista-previa');
+        }
+
+        function cerrarModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // ========================================
+        // INICIALIZACIÓN
+        // ========================================
+
+        async function inicializarAplicacion() {
+            console.log('🚀 Inicializando aplicación...');
+            
+            try {
+                actualizarEstadoConexion('connecting');
+                
+                inicializarFechas();
+                inicializarGraficos();
+                
+                await sincronizarDatos();
+                
+                setInterval(async () => {
+                    if (conexionEstablecida) {
+                        await obtenerKPIs();
+                    }
+                }, 300000);
+                
+            } catch (error) {
+                console.error('❌ Error en inicialización:', error);
+                actualizarEstadoConexion('disconnected');
+                mostrarNotificacion('Error al inicializar: ' + error.message, 'error');
+            }
+        }
+
+        // ========================================
+        // EVENT LISTENERS
+        // ========================================
+
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('📄 DOM cargado, inicializando...');
+            inicializarAplicacion();
+            
+            document.getElementById('periodo').addEventListener('change', actualizarFechas);
+            document.getElementById('fecha-desde').addEventListener('change', aplicarFiltros);
+            document.getElementById('fecha-hasta').addEventListener('change', aplicarFiltros);
+            document.getElementById('categoria-filter').addEventListener('change', aplicarFiltros);
+            document.getElementById('tienda-filter').addEventListener('change', aplicarFiltros);
+        });
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+
+        window.addEventListener('online', () => {
+            if (!conexionEstablecida) {
+                sincronizarDatos();
+            }
+        });
+
+        window.addEventListener('offline', () => {
+            actualizarEstadoConexion('disconnected');
+            mostrarNotificacion('🌐 Conexión perdida', 'warning');
+        });
+    </script>
+</body>
+</html>

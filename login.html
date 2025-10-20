@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Ferretería Emanuel</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #8b9dc3 50%, #a8b5d1 100%);
+        }
+
+        /* === Contenedor Principal === */
+        .login-container {
+            display: flex;
+            height: 100vh;
+            position: relative;
+        }
+
+        /* === Panel Izquierdo - Video y Branding === */
+        .left-panel {
+            flex: 1;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: linear-gradient(135deg, #667eea 0%, #8b9dc3 50%, #a8b5d1 100%);
+        }
+
+        /* === Video Background === */
+        .video-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .brand-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 1;
+        }
+
+        /* === Overlay para el video - Reducido para quitar el filtro azul === */
+        .video-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, 
+                rgba(102, 126, 234, 0.3) 0%, 
+                rgba(139, 157, 195, 0.2) 50%, 
+                rgba(168, 181, 209, 0.3) 100%);
+            z-index: 2;
+        }
+
+        .left-content {
+            text-align: center;
+            color: white;
+            z-index: 3;
+            padding: 2rem;
+            position: relative;
+        }
+
+        /* === LOGO IZQUIERDO: SE MANTIENE EL TAMAÑO Y SE QUITA EL FILTRO BLANCO === */
+        .brand-logo {
+            width: 100px;
+            height: 100px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 50%;
+            margin: 0 auto 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            animation: logoPulse 4s ease-in-out infinite; /* Mantenido */
+        }
+
+        .brand-logo img {
+            width: 80%;
+            height: 80%;
+            object-fit: contain;
+        }
+
+        /* === Formas Geométricas Animadas === */
+        .geometric-shape {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            animation: float 8s ease-in-out infinite;
+            z-index: 2;
+        }
+
+        .shape-1 {
+            width: 150px;
+            height: 150px;
+            top: 15%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .shape-2 {
+            width: 100px;
+            height: 100px;
+            top: 65%;
+            left: 75%;
+            animation-delay: 3s;
+        }
+
+        .shape-3 {
+            width: 80px;
+            height: 80px;
+            top: 45%;
+            left: 8%;
+            animation-delay: 6s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0.6; }
+            50% { transform: translateY(-25px) rotate(180deg); opacity: 1; }
+        }
+
+        /* === Panel Derecho - Formulario === */
+        .right-panel {
+            flex: 1;
+            background: #060339;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden; /* Asegura que las burbujas no se salgan */
+        }
+        
+        /* ===================================== */
+        /* === ESTILOS PARA LAS BURBUJAS (AJUSTADO) === */
+        /* ===================================== */
+        .bubbles-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none; 
+            z-index: 1; /* Detrás del formulario */
+        }
+
+        .bubble {
+            position: absolute;
+            display: block;
+            list-style: none;
+            background: rgba(255, 255, 255, 0.221); /* Blanco más transparente */
+            border-radius: 50%;
+            opacity: 0; 
+            animation: bubble-up 20s linear infinite; /* Duración aumentada para mayor dispersión */
+            bottom: -150px; 
+            box-shadow: 0 0 8px rgba(255, 255, 255, 0.352); /* Sombra blanca sutil */
+            z-index: 1;
+        }
+
+        @keyframes bubble-up {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0;
+                border-radius: 50%;
+            }
+            10% {
+                opacity: 0.3; /* Menos opaco al aparecer */
+            }
+            80% {
+                opacity: 0.1; /* Se desvanece más */
+            }
+            100% {
+                transform: translateY(-100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+        /* ===================================== */
+        /* === FIN DE ESTILOS DE BURBUJAS === */
+        /* ===================================== */
+
+
+        .form-wrapper {
+            width: 100%;
+            max-width: 400px;
+            padding: 2rem;
+            position: relative; /* Asegura que esté sobre las burbujas */
+            z-index: 2;
+        }
+
+        /* === LOGO DERECHO (PRINCIPAL): AUMENTADO A 110px === */
+        .form-logo {
+            width: 110px;
+            height: 110px;
+            background: linear-gradient(135deg, #ff9800 0%, #ffc107 100%);
+            border-radius: 50%;
+            margin: 0 auto 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 152, 0, 0.3);
+            overflow: hidden;
+            border: 3px solid white;
+        }
+
+        .form-logo img {
+            width: 85%;
+            height: 85%;
+            object-fit: contain;
+        }
+
+        /* === LOGO EN AMBAS PESTAÑAS: AUMENTADO A 80px === */
+        .form-panel .form-logo-panel {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #ff9800 0%, #ffc107 100%);
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: rgb(14, 13, 13);
+            box-shadow: 0 2px 10px rgb(255, 153, 0);
+            overflow: hidden;
+            border: 2px solid rgb(7, 7, 7);
+        }
+
+        .form-panel .form-logo-panel img {
+            width: 80%;
+            height: 80%;
+            object-fit: contain;
+        }
+
+        /* === Encabezado del Formulario === */
+        .form-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .form-title {
+            font-size: 2rem;
+            color: #ebeef3;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-description {
+            color: #f9f9fa;
+            font-size: 1rem;
+            font-weight: 400;
+        }
+
+        /* === Pestañas === */
+        .form-tabs {
+            display: flex;
+            background: #d1a103;
+            border-radius: 16px;
+            padding: 6px;
+            margin-bottom: 2rem;
+            box-shadow: inset 0 2px 4px rgb(236, 108, 3);
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 14px;
+            background: transparent;
+            border: none;
+            border-radius: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #eceff3;
+            font-size: 0.95rem;
+        }
+
+        .tab-button.active {
+            background: white;
+            color: #ff9800;
+            box-shadow: 0 4px 12px rgba(255, 152, 0, 0.15);
+            transform: translateY(-1px);
+        }
+
+        /* === Formularios === */
+        .form-content {
+            position: relative;
+        }
+
+        .form-panel {
+            transition: all 0.4s ease;
+        }
+
+        .form-panel.hidden {
+            opacity: 0;
+            transform: translateX(30px);
+            pointer-events: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+        }
+
+        /* === Grupos de Input === */
+        .input-group {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #fbfcff;
+            margin-bottom: 0.5rem;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid #f8f4f4;
+            border-radius: 14px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: rgb(148, 192, 234);
+            color: #eceff4;
+            font-weight: 400;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #ff9800;
+            box-shadow: 0 0 0 4px rgba(255, 152, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .input-field::placeholder {
+            color: #d1d5db;
+        }
+
+        /* === Botones === */
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #ff9800 0%, #ffc107 100%);
+            border: none;
+            border-radius: 14px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(255, 152, 0, 0.2);
+        }
+
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(255, 152, 0, 0.3);
+        }
+
+        .submit-btn:hover::before {
+            left: 100%;
+        }
+
+        .submit-btn:active {
+            transform: translateY(-1px);
+        }
+
+        /* === Estado de Carga === */
+        .submit-btn.loading {
+            pointer-events: none;
+            opacity: 0.8;
+        }
+
+        .submit-btn.loading .btn-text {
+            opacity: 0;
+        }
+
+        .submit-btn .loading-spinner {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top: 2px solid rgb(5, 177, 190);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            opacity: 0;
+        }
+
+        .submit-btn.loading .loading-spinner {
+            opacity: 1;
+        }
+
+        @keyframes spin {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        /* === Links y Texto Adicional === */
+        .form-footer {
+            text-align: center;
+            color: #9ca3af;
+            font-size: 0.875rem;
+        }
+
+        .form-link {
+            color: #ff9800;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .form-link:hover {
+            color: #ffc107;
+        }
+
+        /* === Checkbox === */
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .checkbox {
+            margin-right: 0.75rem;
+            width: 18px;
+            height: 18px;
+            accent-color: #ff9800;
+        }
+
+        .checkbox-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        /* === Responsive === */
+        @media (max-width: 768px) {
+            .login-container {
+                flex-direction: column;
+            }
+
+            .left-panel {
+                flex: 0 0 35%;
+                min-height: 35vh;
+            }
+
+            .brand-logo {
+                width: 70px;
+                height: 70px;
+                font-size: 1.8rem;
+                margin-bottom: 1rem;
+            }
+
+            .brand-title {
+                font-size: 1.8rem;
+                margin-bottom: 0.5rem;
+            }
+
+            .brand-subtitle {
+                font-size: 1rem;
+            }
+
+            .right-panel {
+                flex: 1;
+            }
+
+            .form-wrapper {
+                padding: 1.5rem;
+            }
+
+            .form-header {
+                margin-bottom: 2rem;
+            }
+
+            .form-title {
+                font-size: 1.5rem;
+            }
+
+            .geometric-shape {
+                display: none;
+            }
+        }
+
+        /* === Animaciones de Entrada === */
+        .fade-in {
+            animation: fadeIn 1s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* === Pulso suave para el logo === */
+        .brand-logo {
+            animation: logoPulse 4s ease-in-out infinite;
+        }
+
+        @keyframes logoPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="left-panel">
+            <div class="video-container">
+                <video class="brand-video" autoplay muted loop>
+                    <source src="https://www.pexels.com/es-es/download/video/4291728/" type="video/mp4">
+                    Tu navegador no soporta videos HTML5.
+                </video>
+            </div>
+
+            <div class="video-overlay"></div>
+
+            <div class="geometric-shape shape-1"></div>
+            <div class="geometric-shape shape-2"></div>
+            <div class="geometric-shape shape-3"></div>
+            
+            <div class="left-content fade-in">
+                <div class="brand-logo">
+                    <img src="https://i.pinimg.com/736x/3d/c3/cf/3dc3cf170f2476b74f455be826abcab3.jpg" alt="Ferretería Emanuel">
+                </div>
+                <h1 class="brand-title">Ferretería Emanuel</h1>
+                <p class="brand-subtitle">
+                    Gestiona tu inventario, ventas y clientes de manera profesional.
+                    La herramienta completa para hacer crecer tu negocio.
+                </p>
+            </div>
+        </div>
+
+        <div class="right-panel">
+            <div class="bubbles-container"></div> 
+            
+            <div class="form-wrapper fade-in">
+                <div class="form-logo">
+                    <img src="https://i.pinimg.com/736x/3d/c3/cf/3dc3cf170f2476b74f455be826abcab3.jpg" alt="Ferretería Emanuel">
+                </div>
+                
+                <div class="form-header">
+                    <h2 class="form-title">¡Bienvenido!</h2>
+                    <p class="form-description">Accede a tu cuenta para continuar</p>
+                </div>
+
+                <div class="form-tabs">
+                    <button class="tab-button active" id="login-tab">Iniciar Sesión</button>
+                    <button class="tab-button" id="register-tab">Registrarse</button>
+                </div>
+
+                <div class="form-content">
+                    <div class="form-panel" id="login-panel">
+                        <form id="login-form" action="login_handler.php" method="POST">
+                            <div class="input-group">
+                                <label class="input-label">Correo Electrónico</label>
+                                <input type="email" class="input-field" id="login-email" 
+                                        name="login-email" placeholder="tu@email.com" required>
+                            </div>
+
+                            <div class="input-group">
+                                <label class="input-label">Contraseña</label>
+                                <input type="password" class="input-field" id="login-password" 
+                                        name="login-password" placeholder="••••••••" required>
+                            </div>
+
+                            <div class="checkbox-group">
+                                <input type="checkbox" class="checkbox" id="remember-me" name="remember-me">
+                                <label class="checkbox-label" for="remember-me">
+                                    Recordar mi sesión
+                                </label>
+                            </div>
+
+                            <button type="submit" class="submit-btn">
+                                <span class="btn-text">Iniciar Sesión</span>
+                                <div class="loading-spinner"></div>
+                            </button>
+
+                            <div class="form-footer">
+                                <a href="#" class="form-link">¿Olvidaste tu contraseña?</a>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="form-panel hidden" id="register-panel">
+                        <form id="register-form" action="register_handler.php" method="POST">
+                            <div class="input-group">
+                                <label class="input-label">Nombre Completo</label>
+                                <input type="text" class="input-field" id="register-name" 
+                                        name="register-name" placeholder="Tu nombre" required>
+                            </div>
+
+                            <div class="input-group">
+                                <label class="input-label">Correo Electrónico</label>
+                                <input type="email" class="input-field" id="register-email" 
+                                        name="register-email" placeholder="tu@email.com" required>
+                            </div>
+
+                            <div class="input-group">
+                                <label class="input-label">Contraseña</label>
+                                <input type="password" class="input-field" id="register-password" 
+                                        name="register-password" placeholder="••••••••" required>
+                            </div>
+
+                            <div class="checkbox-group">
+                                <input type="checkbox" class="checkbox" id="accept-terms" name="accept-terms" required>
+                                <label class="checkbox-label" for="accept-terms">
+                                    Acepto los <a href="#" class="form-link">términos y condiciones</a>
+                                </label>
+                            </div>
+
+                            <button type="submit" class="submit-btn">
+                                <span class="btn-text">Crear Cuenta</span>
+                                <div class="loading-spinner"></div>
+                            </button>
+
+                            <div class="form-footer">
+                                Al registrarte, aceptas nuestras políticas de privacidad
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // === Manejo de Pestañas ===
+            const loginTab = document.getElementById('login-tab');
+            const registerTab = document.getElementById('register-tab');
+            const loginPanel = document.getElementById('login-panel');
+            const registerPanel = document.getElementById('register-panel');
+
+            loginTab.addEventListener('click', () => {
+                switchToTab('login');
+            });
+
+            registerTab.addEventListener('click', () => {
+                switchToTab('register');
+            });
+
+            function switchToTab(tab) {
+                if (tab === 'login') {
+                    loginTab.classList.add('active');
+                    registerTab.classList.remove('active');
+                    loginPanel.classList.remove('hidden');
+                    registerPanel.classList.add('hidden');
+                } else {
+                    registerTab.classList.add('active');
+                    loginTab.classList.remove('active');
+                    registerPanel.classList.remove('hidden');
+                    loginPanel.classList.add('hidden');
+                }
+            }
+
+            // === Efectos de Input ===
+            const inputs = document.querySelectorAll('.input-field');
+            inputs.forEach(input => {
+                input.addEventListener('focus', (e) => {
+                    e.target.parentElement.style.transform = 'scale(1.01)';
+                });
+
+                input.addEventListener('blur', (e) => {
+                    e.target.parentElement.style.transform = 'scale(1)';
+                });
+            });
+
+            // === Manejo del Video ===
+            const video = document.querySelector('.brand-video');
+            if (video) {
+                video.addEventListener('loadeddata', () => {
+                    console.log('Video cargado correctamente');
+                });
+
+                video.addEventListener('error', (e) => {
+                    console.log('Error al cargar el video:', e);
+                    document.querySelector('.video-container').style.display = 'none';
+                });
+            }
+
+            // === Agregar Listeners de Submit a los Formularios ===
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+
+            loginForm.addEventListener('submit', handleFormSubmit);
+            registerForm.addEventListener('submit', handleFormSubmit);
+            
+            // =====================================
+            // === JAVASCRIPT PARA BURBUJAS (AJUSTADO) ===
+            // =====================================
+            const bubblesContainer = document.querySelector('.bubbles-container');
+            const bubbleCount = 25; // Aumentado ligeramente el número para mayor dispersión total
+
+            function createBubble() {
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble';
+
+                // Tamaño aleatorio entre 30px y 100px (ligeramente más grandes para notar la dispersión)
+                const size = Math.random() * 70 + 30; 
+                bubble.style.width = `${size}px`;
+                bubble.style.height = `${size}px`;
+
+                // Posición horizontal más dispersa (entre -20% y 120% para que algunas inicien fuera)
+                bubble.style.left = `${Math.random() * 140 - 20}%`;
+
+                // Duración y retraso aleatorios (más duración para menos "pegadas")
+                const duration = Math.random() * 15 + 15; // entre 15s y 30s
+                bubble.style.animationDuration = `${duration}s`;
+                bubble.style.animationDelay = `-${Math.random() * 15}s`; // retraso negativo para empezar desfasadas
+
+                bubblesContainer.appendChild(bubble);
+
+                // Eliminar y recrear la burbuja cuando termina la animación
+                bubble.addEventListener('animationend', () => {
+                    bubble.remove();
+                    createBubble(); 
+                });
+            }
+
+            // Inicializa las burbujas
+            for (let i = 0; i < bubbleCount; i++) {
+                createBubble();
+            }
+            // =====================================
+            // === FIN DE JAVASCRIPT PARA BURBUJAS ===
+            // =====================================
+        });
+
+        // Función para manejar el envío de los formularios
+        async function handleFormSubmit(event) {
+            event.preventDefault();
+            
+            const formElement = event.target;
+            const submitButton = formElement.querySelector('.submit-btn');
+            const formData = new FormData(formElement);
+            
+            const urlEncodedData = new URLSearchParams();
+            for (const [key, value] of formData.entries()) {
+                urlEncodedData.append(key, value);
+            }
+
+            submitButton.classList.add('loading');
+
+            try {
+                // Simulación de envío a un backend
+                // Reemplaza esto con tu llamada real a Supabase, PHP, Node.js, etc.
+                const response = await fetch(formElement.action, {
+                    method: 'POST',
+                    body: urlEncodedData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: '¡Éxito!',
+                        text: result.message,
+                        showConfirmButton: false,
+                        timer: 1500
+                    }).then(() => {
+                        // REDIRECCIÓN CORREGIDA
+                        if (result.redirect) {
+                            window.location.href = result.redirect;
+                        } else if (formElement.id === 'login-form') {
+                            window.location.href = 'dashboard.html';
+                        } else if (formElement.id === 'register-form') {
+                            switchToTab('login');
+                        }
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error',
+                        text: result.message
+                    });
+                }
+
+            } catch (error) {
+                console.error('Fetch error:', error);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error de Conexión',
+                    text: 'No se pudo conectar con el servidor.'
+                });
+            } finally {
+                submitButton.classList.remove('loading');
+            }
+        }
+
+        // Función auxiliar para cambiar pestañas desde handleFormSubmit
+        function switchToTab(tab) {
+            const loginTab = document.getElementById('login-tab');
+            const registerTab = document.getElementById('register-tab');
+            const loginPanel = document.getElementById('login-panel');
+            const registerPanel = document.getElementById('register-panel');
+            
+            if (tab === 'login') {
+                loginTab.classList.add('active');
+                registerTab.classList.remove('active');
+                loginPanel.classList.remove('hidden');
+                registerPanel.classList.add('hidden');
+            } else {
+                registerTab.classList.add('active');
+                loginTab.classList.remove('active');
+                registerPanel.classList.remove('hidden');
+                loginPanel.classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>

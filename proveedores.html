@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Proveedores - Ferretería Emanuel</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    
+    <style>
+        /* --- Variables de Color: Naranja, Negro y Azul Oscuro --- */
+        :root { 
+            --bg-color: #1A1A1A; /* Negro profundo */
+            --card-bg: #2D2D2D; /* Gris muy oscuro para tarjetas */
+            --primary-color: #FF6B35; /* Naranja vibrante principal */
+            --secondary-color: #FF8C42; /* Naranja más suave */
+            --accent-color: #1E3A8A; /* Azul oscuro */
+            --text-color: #f0f4f8; /* Blanco roto */
+            --text-muted: #a0aec0; /* Gris azulado */
+            --danger-color: #e74c3c;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+        }
+
+        /* --- Estilos Generales --- */
+        body { 
+            margin: 0; 
+            font-family: 'Poppins', sans-serif; 
+            background-color: var(--bg-color); 
+            color: var(--text-color); 
+            padding: 40px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+        }
+
+        .container { 
+            width: 100%; 
+            max-width: 1200px; 
+        }
+
+        .header-section { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 30px; 
+            border-bottom: 2px solid var(--card-bg); 
+            padding-bottom: 15px; 
+        }
+
+        .header-section h1 { 
+            font-weight: 600; 
+            font-size: 30px; 
+            color: var(--secondary-color); 
+            margin: 0; 
+        }
+
+        .header-section a { 
+            color: var(--primary-color); 
+            text-decoration: none; 
+            font-size: 16px; 
+            transition: color 0.3s; 
+        }
+
+        /* --- Cards y Formularios --- */
+        .card { 
+            background-color: var(--card-bg); 
+            padding: 30px; 
+            border-radius: 15px; 
+            margin-bottom: 30px; 
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5); 
+        }
+
+        .card h2 { 
+            font-weight: 500; 
+            font-size: 22px; 
+            color: var(--text-color); 
+            margin-bottom: 20px; 
+            padding-bottom: 10px; 
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1); 
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr) repeat(2, 1fr) 0.5fr;
+            gap: 20px;
+            align-items: end;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--bg-color);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgba(255, 140, 66, 0.3);
+        }
+
+        /* --- Botones --- */
+        .action-button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .btn-add {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        .btn-add:hover { background-color: var(--primary-color); }
+        
+        .btn-delete {
+            background-color: var(--danger-color);
+            color: white;
+            font-size: 14px;
+        }
+        .btn-delete:hover { background-color: #c0392b; }
+        
+        .btn-edit {
+            background-color: var(--accent-color);
+            color: white;
+            font-size: 14px;
+            margin-right: 5px;
+        }
+        .btn-edit:hover { background-color: #2c5aa0; }
+
+        /* --- Tabla de Proveedores --- */
+        .data-table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 20px;
+        }
+        .data-table th, .data-table td { 
+            padding: 12px; 
+            text-align: left; 
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05); 
+            color: var(--text-muted); 
+            vertical-align: middle;
+        }
+        .data-table th { 
+            background-color: var(--accent-color); 
+            color: var(--text-color); 
+            font-weight: 600; 
+        }
+        
+        .data-table tbody tr:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        
+        .action-cell {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .action-btn {
+            padding: 5px 10px;
+            font-size: 12px;
+            border-radius: 4px;
+        }
+        
+        /* --- Búsqueda y Filtros --- */
+        .search-panel {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .search-input {
+            flex-grow: 1;
+            padding: 10px;
+            border: 1px solid var(--bg-color);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgba(255, 140, 66, 0.3);
+        }
+        
+        .filter-select {
+            padding: 10px;
+            border: 1px solid var(--bg-color);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        .search-btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 0 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: background-color 0.3s;
+        }
+        .search-btn:hover {
+            background-color: var(--primary-color);
+        }
+        
+        /* --- Modal styles --- */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            overflow: auto;
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            margin: 10% auto;
+            padding: 25px;
+            border-radius: 15px;
+            width: 80%;
+            max-width: 500px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 10px;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            color: var(--text-color);
+        }
+
+        .close-modal {
+            color: var(--text-muted);
+            font-size: 24px;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close-modal:hover {
+            color: var(--text-color);
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 20px;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--text-muted);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--text-muted);
+            color: var(--bg-color);
+        }
+        
+        /* --- Notification styles --- */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            z-index: 1001;
+            transform: translateX(120%);
+            transition: transform 0.3s ease-out;
+            max-width: 300px;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background-color: var(--success-color);
+        }
+
+        .notification.error {
+            background-color: var(--danger-color);
+        }
+
+        .notification.warning {
+            background-color: var(--warning-color);
+        }
+
+        .notification.info {
+            background-color: var(--accent-color);
+        }
+
+        /* --- Loading spinner --- */
+        .spinner-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            border-top: 4px solid var(--primary-color);
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-muted);
+        }
+        
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: var(--text-muted);
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            border-top: 4px solid var(--primary-color);
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-section">
+            <h1><i class="fas fa-truck-loading"></i> Gestión de Proveedores</h1>
+            <a href="panel.html"><i class="fas fa-arrow-left"></i> Volver al Panel</a>
+        </div>
+
+        <div class="card">
+            <h2><i class="fas fa-building"></i> Añadir Nuevo Proveedor</h2>
+            <form id="add-proveedor-form">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="nombre-empresa">Nombre de Empresa</label>
+                        <input type="text" id="nombre-empresa" required placeholder="Ej: Distribuidora ABC">
+                    </div>
+                    <div class="form-group">
+                        <label for="contacto">Persona de Contacto</label>
+                        <input type="text" id="contacto" required placeholder="Ej: Juan Pérez">
+                    </div>
+                    <div class="form-group">
+                        <label for="telefono">Teléfono</label>
+                        <input type="tel" id="telefono" required placeholder="Ej: 2233-4455">
+                    </div>
+                    <div class="form-group">
+                        <label for="categoria">Categoría</label>
+                        <select id="categoria" required>
+                            <option value="">Seleccione una categoría</option>
+                            <option value="Cemento">Cemento</option>
+                            <option value="Herramientas">Herramientas</option>
+                            <option value="Materiales">Materiales</option>
+                            <option value="Electricidad">Electricidad</option>
+                            <option value="Plomería">Plomería</option>
+                            <option value="Pintura">Pintura</option>
+                            <option value="Otros">Otros</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="action-button btn-add">
+                            <i class="fas fa-building"></i> Añadir
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>Base de Datos de Proveedores</h2>
+            
+            <div class="search-panel">
+                <input type="text" id="search-input" class="search-input" placeholder="Buscar proveedores...">
+                <select id="filter-category" class="filter-select">
+                    <option value="">Todas las categorías</option>
+                    <option value="Cemento">Cemento</option>
+                    <option value="Herramientas">Herramientas</option>
+                    <option value="Materiales">Materiales</option>
+                    <option value="Electricidad">Electricidad</option>
+                    <option value="Plomería">Plomería</option>
+                    <option value="Pintura">Pintura</option>
+                    <option value="Otros">Otros</option>
+                </select>
+                <button class="search-btn" onclick="buscarProveedores()"><i class="fas fa-search"></i></button>
+            </div>
+            
+            <div class="loading" id="loading-indicator">
+                <div class="spinner"></div>
+                <p>Cargando proveedores...</p>
+            </div>
+            
+            <table class="data-table" id="proveedores-table">
+                <thead>
+                    <tr>
+                        <th style="width: 10%;">ID</th>
+                        <th style="width: 25%;">Empresa</th>
+                        <th style="width: 20%;">Contacto</th>
+                        <th style="width: 15%;">Teléfono</th>
+                        <th style="width: 15%;">Categoría</th>
+                        <th style="width: 15%;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="proveedor-table-body">
+                    <!-- Datos se cargarán dinámicamente -->
+                </tbody>
+            </table>
+            
+            <div class="empty-state" id="empty-state" style="display: none;">
+                <i class="fas fa-building"></i>
+                <p>No hay proveedores registrados</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal para editar proveedor -->
+    <div id="edit-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-edit"></i> Editar Proveedor</h3>
+                <span class="close-modal" onclick="closeModal('edit-modal')">&times;</span>
+            </div>
+            <form id="edit-form">
+                <input type="hidden" id="edit-id">
+                
+                <div class="form-group">
+                    <label for="edit-nombre-empresa">Nombre de Empresa</label>
+                    <input type="text" id="edit-nombre-empresa" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-contacto">Persona de Contacto</label>
+                    <input type="text" id="edit-contacto" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-telefono">Teléfono</label>
+                    <input type="tel" id="edit-telefono" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-categoria">Categoría</label>
+                    <select id="edit-categoria" required>
+                        <option value="">Seleccione una categoría</option>
+                        <option value="Cemento">Cemento</option>
+                        <option value="Herramientas">Herramientas</option>
+                        <option value="Materiales">Materiales</option>
+                        <option value="Electricidad">Electricidad</option>
+                        <option value="Plomería">Plomería</option>
+                        <option value="Pintura">Pintura</option>
+                        <option value="Otros">Otros</option>
+                    </select>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('edit-modal')">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Spinner de carga -->
+    <div class="spinner-overlay" id="spinner">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Notificación -->
+    <div id="notification" class="notification"></div>
+    
+    <script>
+        // URL del backend PHP - AJUSTA ESTA RUTA SEGÚN TU CONFIGURACIÓN
+        const API_URL = 'proveedores.php';
+
+        // Elementos del DOM
+        const notification = document.getElementById('notification');
+        const spinner = document.getElementById('spinner');
+        const proveedorForm = document.getElementById('add-proveedor-form');
+        const editForm = document.getElementById('edit-form');
+        const proveedorTableBody = document.getElementById('proveedor-table-body');
+        const emptyState = document.getElementById('empty-state');
+        const proveedoresTable = document.getElementById('proveedores-table');
+        const loadingIndicator = document.getElementById('loading-indicator');
+
+        // Función para mostrar notificaciones
+        function showNotification(message, type = 'success') {
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Función para mostrar/ocultar spinner
+        function toggleSpinner(show) {
+            spinner.style.display = show ? 'flex' : 'none';
+        }
+
+        // Función para mostrar/ocultar indicador de carga en la tabla
+        function toggleTableLoading(show) {
+            if (show) {
+                loadingIndicator.classList.add('show');
+                proveedoresTable.style.display = 'none';
+                emptyState.style.display = 'none';
+            } else {
+                loadingIndicator.classList.remove('show');
+                proveedoresTable.style.display = 'table';
+            }
+        }
+
+        // Función para abrir modales
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'block';
+        }
+
+        // Función para cerrar modales
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Cerrar modales al hacer clic fuera de ellos
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+
+        // Cargar proveedores desde el servidor
+        async function cargarProveedores(filtro = '') {
+            try {
+                toggleTableLoading(true);
+                let url = `${API_URL}?action=listar`;
+                
+                if (filtro) {
+                    url += `&filtro=${encodeURIComponent(filtro)}`;
+                }
+                
+                const response = await fetch(url);
+                
+                if (!response.ok) {
+                    throw new Error('Error al cargar los proveedores');
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    renderProveedoresTable(data.proveedores);
+                } else {
+                    showNotification(data.message || 'Error al cargar los proveedores', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showNotification('Error de conexión con el servidor', 'error');
+            } finally {
+                toggleTableLoading(false);
+            }
+        }
+
+        // Renderizar tabla de proveedores
+        function renderProveedoresTable(proveedores) {
+            proveedorTableBody.innerHTML = '';
+            
+            if (proveedores.length === 0) {
+                proveedoresTable.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            proveedoresTable.style.display = 'table';
+            emptyState.style.display = 'none';
+            
+            proveedores.forEach(proveedor => {
+                const row = proveedorTableBody.insertRow();
+                
+                row.innerHTML = `
+                    <td>P${proveedor.id}</td>
+                    <td>${proveedor.empresa}</td>
+                    <td>${proveedor.contacto}</td>
+                    <td>${proveedor.telefono}</td>
+                    <td>${proveedor.categoria}</td>
+                    <td class="action-cell">
+                        <button class="action-button btn-edit action-btn" onclick="editarProveedor(${proveedor.id})" title="Editar">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="action-button btn-delete action-btn" onclick="eliminarProveedor(${proveedor.id})" title="Eliminar">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </td>
+                `;
+            });
+        }
+
+        // Buscar proveedores
+        function buscarProveedores() {
+            const terminoBusqueda = document.getElementById('search-input').value.trim();
+            const categoria = document.getElementById('filter-category').value;
+            
+            let filtro = '';
+            if (terminoBusqueda) filtro += `busqueda:${terminoBusqueda}`;
+            if (categoria) filtro += (filtro ? '|' : '') + `categoria:${categoria}`;
+            
+            cargarProveedores(filtro);
+        }
+
+        // Enviar formulario de proveedor
+        proveedorForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const empresa = document.getElementById('nombre-empresa').value.trim();
+            const contacto = document.getElementById('contacto').value.trim();
+            const telefono = document.getElementById('telefono').value.trim();
+            const categoria = document.getElementById('categoria').value;
+            
+            if (!empresa || !contacto || !telefono || !categoria) {
+                showNotification('Por favor, complete todos los campos', 'warning');
+                return;
+            }
+            
+            try {
+                toggleSpinner(true);
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'agregar',
+                        empresa: empresa,
+                        contacto: contacto,
+                        telefono: telefono,
+                        categoria: categoria
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Error al agregar el proveedor');
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showNotification(`Proveedor '${empresa}' agregado exitosamente`, 'success');
+                    proveedorForm.reset();
+                    cargarProveedores(); // Recargar la tabla
+                } else {
+                    showNotification(data.message || 'Error al agregar el proveedor', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showNotification('Error de conexión con el servidor', 'error');
+            } finally {
+                toggleSpinner(false);
+            }
+        });
+
+        // Editar proveedor
+        async function editarProveedor(id) {
+            try {
+                toggleSpinner(true);
+                const response = await fetch(`${API_URL}?action=obtener&id=${id}`);
+                
+                if (!response.ok) {
+                    throw new Error('Error al obtener el proveedor');
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Llenar el formulario de edición
+                    document.getElementById('edit-id').value = data.proveedor.id;
+                    document.getElementById('edit-nombre-empresa').value = data.proveedor.empresa;
+                    document.getElementById('edit-contacto').value = data.proveedor.contacto;
+                    document.getElementById('edit-telefono').value = data.proveedor.telefono;
+                    document.getElementById('edit-categoria').value = data.proveedor.categoria;
+                    
+                    // Abrir modal
+                    openModal('edit-modal');
+                } else {
+                    showNotification(data.message || 'Error al obtener el proveedor', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showNotification('Error de conexión con el servidor', 'error');
+            } finally {
+                toggleSpinner(false);
+            }
+        }
+
+        // Enviar formulario de edición
+        editForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const id = document.getElementById('edit-id').value;
+            const empresa = document.getElementById('edit-nombre-empresa').value.trim();
+            const contacto = document.getElementById('edit-contacto').value.trim();
+            const telefono = document.getElementById('edit-telefono').value.trim();
+            const categoria = document.getElementById('edit-categoria').value;
+            
+            if (!id || !empresa || !contacto || !telefono || !categoria) {
+                showNotification('Por favor, complete todos los campos', 'warning');
+                return;
+            }
+            
+            try {
+                toggleSpinner(true);
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'editar',
+                        id: id,
+                        empresa: empresa,
+                        contacto: contacto,
+                        telefono: telefono,
+                        categoria: categoria
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Error al editar el proveedor');
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showNotification(`Proveedor '${empresa}' actualizado exitosamente`, 'success');
+                    closeModal('edit-modal');
+                    cargarProveedores(); // Recargar la tabla
+                } else {
+                    showNotification(data.message || 'Error al editar el proveedor', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showNotification('Error de conexión con el servidor', 'error');
+            } finally {
+                toggleSpinner(false);
+            }
+        });
+
+        // Eliminar proveedor
+        async function eliminarProveedor(id) {
+            if (!confirm('¿Está seguro que desea eliminar este proveedor? Esta acción es irreversible.')) {
+                return;
+            }
+            
+            try {
+                toggleSpinner(true);
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'eliminar',
+                        id: id
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Error al eliminar el proveedor');
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showNotification('Proveedor eliminado correctamente', 'success');
+                    cargarProveedores(); // Recargar la tabla
+                } else {
+                    showNotification(data.message || 'Error al eliminar el proveedor', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showNotification('Error de conexión con el servidor', 'error');
+            } finally {
+                toggleSpinner(false);
+            }
+        }
+
+        // Buscar proveedores al presionar Enter en el campo de búsqueda
+        document.getElementById('search-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                buscarProveedores();
+            }
+        });
+
+        // Cargar proveedores al iniciar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            cargarProveedores();
+        });
+    </script>
+</body>
+</html>
